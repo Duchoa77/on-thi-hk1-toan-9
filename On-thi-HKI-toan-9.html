@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Ôn tập Trắc nghiệm Toán 9 - Thầy Hòa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX CSS & JS CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .katex-display {
+            margin: 0.5em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        /* Hiệu ứng rung nhẹ khi chọn sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* Thanh cuộn ngang mượt mà cho bộ chọn mã đề trên mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- HEADER ỨNG DỤNG -->
+    <header class="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20 shrink-0">
+                        <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Hệ thống Ôn tập Trắc nghiệm Toán 9</h1>
+                            <span class="bg-amber-400 text-slate-900 text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">
+                                Thầy Hòa
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-blue-100 mt-0.5">Bộ 07 Đề Kiểm Tra Cuối Học Kì I • Kết nối tri thức với cuộc sống</p>
+                    </div>
+                </div>
+
+                <!-- Thống kê nhanh trên Header -->
+                <div class="flex items-center gap-3 bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 self-start sm:self-auto">
+                    <div class="text-center">
+                        <div class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Hoàn thành</div>
+                        <div id="header-progress-text" class="text-sm sm:text-base font-bold text-white">0 / 22</div>
+                    </div>
+                    <div class="h-7 w-px bg-white/20"></div>
+                    <div class="text-center">
+                        <div class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Điểm số</div>
+                        <div id="header-score-text" class="text-sm sm:text-base font-bold text-amber-300">0.00 / 6.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh chọn Mã đề (101 - 107) -->
+            <div class="mt-3 pt-3 border-t border-white/15 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <span class="text-xs font-semibold text-blue-200 uppercase tracking-wider shrink-0 mr-1">Chọn Mã Đề:</span>
+                <div id="exam-tabs" class="flex items-center gap-1.5">
+                    <!-- Các nút mã đề sẽ được render bằng JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh tiến độ trực quan -->
+        <div class="w-full bg-blue-950/60 h-1.5">
+            <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-1.5 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-6 flex flex-col gap-5">
+
+        <!-- Thanh công cụ lọc dạng bài & sơ đồ câu hỏi -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4 flex flex-col gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- Bộ lọc phân loại câu hỏi -->
+                <div class="flex items-center gap-1.5 flex-wrap" id="filter-buttons">
+                    <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm">
+                        Tất cả (22 câu)
+                    </button>
+                    <button data-filter="mcq" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Trắc nghiệm 4 lựa chọn (Câu 1–20)
+                    </button>
+                    <button data-filter="tf" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Trắc nghiệm Đúng – Sai (Câu 21–22)
+                    </button>
+                </div>
+
+                <!-- Nút làm lại đề hiện tại -->
+                <button id="btn-reset-exam" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Xáo trộn & Làm lại
+                </button>
+            </div>
+
+            <!-- Danh sách ô số câu hỏi điều hướng nhanh -->
+            <div class="pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-slate-500">Danh sách câu hỏi (Bấm để chuyển nhanh):</span>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Đã xong</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Đang làm</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span> Chưa làm</span>
+                    </div>
+                </div>
+                <div id="question-nav-grid" class="flex flex-wrap gap-1.5">
+                    <!-- Các ô số câu hỏi render bằng JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- KHU VỰC HIỂN THỊ CÂU HỎI HOẶC MÀN HÌNH TỔNG KẾT -->
+        <div id="quiz-container" class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden transition-all">
+            <!-- Nội dung câu hỏi được render động tại đây -->
+        </div>
+
+        <!-- MÀN HÌNH TỔNG KẾT (Ẩn mặc định) -->
+        <div id="summary-container" class="hidden bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 text-center">
+            <!-- Nội dung tổng kết được render động tại đây -->
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-5xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500">
+            <p class="font-semibold text-slate-700">Hệ thống Ôn tập Trắc nghiệm Toán 9 – Biên soạn & Giảng dạy: <span class="text-blue-700 font-bold">Thầy Hòa</span></p>
+            <p class="mt-1">Chúc các em học sinh lớp 9 ôn tập thật tốt và đạt điểm cao trong kì kiểm tra cuối Học kì I!</p>
+        </div>
+    </footer>
+
+    <!-- DỮ LIỆU ĐẦY ĐỦ 07 MÃ ĐỀ (101 - 107) & LOGIC XỬ LÝ -->
+    <script>
+        /**
+         * CƠ SỞ DỮ LIỆU ĐẦY ĐỦ 07 MÃ ĐỀ (101 -> 107)
+         * Mỗi mã đề gồm 20 câu Trắc nghiệm 4 lựa chọn (0.20đ/câu) và 2 câu Trắc nghiệm Đúng-Sai (0.25đ/ý = 1.00đ/câu).
+         * Tổng điểm phần trắc nghiệm mỗi đề: 4.00 + 2.00 = 6.00 điểm.
+         */
+        const EXAM_DATA = {
+            "101": {
+                title: "Mã đề 101",
+                questions: [
+                    {
+                        id: 1, type: "mcq",
+                        question: "Căn bậc hai của $16$ là:",
+                        options: [
+                            { text: "$4$.", isCorrect: false },
+                            { text: "$-4$.", isCorrect: false },
+                            { text: "$4$ và $-4$.", isCorrect: true },
+                            { text: "$256$.", isCorrect: false }
+                        ],
+                        hint: "Mỗi số dương $a$ có đúng hai căn bậc hai là hai số đối nhau: $\\sqrt{a}$ và $-\\sqrt{a}$.",
+                        explanation: "Vì $4^2 = 16$ và $(-4)^2 = 16$ nên số $16$ có hai căn bậc hai là $4$ và $-4$. (Lưu ý phân biệt 'căn bậc hai' với 'căn bậc hai số học')."
+                    },
+                    {
+                        id: 2, type: "mcq",
+                        question: "Giá trị của $\\sqrt[3]{-27}$ bằng:",
+                        options: [
+                            { text: "$-3$.", isCorrect: true },
+                            { text: "$3$.", isCorrect: false },
+                            { text: "$-9$.", isCorrect: false },
+                            { text: "$9$.", isCorrect: false }
+                        ],
+                        hint: "Tìm số thực $x$ sao cho $x^3 = -27$.",
+                        explanation: "Ta có $(-3)^3 = -27$, do đó $\\sqrt[3]{-27} = -3$."
+                    },
+                    {
+                        id: 3, type: "mcq",
+                        question: "Rút gọn biểu thức $A = \\sqrt{(2-\\sqrt{5})^2} + 2$ ta được kết quả là:",
+                        options: [
+                            { text: "$4-\\sqrt{5}$.", isCorrect: false },
+                            { text: "$\\sqrt{5}$.", isCorrect: true },
+                            { text: "$-\\sqrt{5}$.", isCorrect: false },
+                            { text: "$\\sqrt{5}-4$.", isCorrect: false }
+                        ],
+                        hint: "Áp dụng hằng đẳng thức $\\sqrt{X^2} = |X|$ và so sánh $2$ với $\\sqrt{5}$ để phá dấu giá trị tuyệt đối.",
+                        explanation: "Ta có $A = |2 - \\sqrt{5}| + 2$. Vì $2 = \\sqrt{4} < \\sqrt{5}$ nên $2 - \\sqrt{5} < 0 \\Rightarrow |2 - \\sqrt{5}| = \\sqrt{5} - 2$. Vậy $A = (\\sqrt{5} - 2) + 2 = \\sqrt{5}$."
+                    },
+                    {
+                        id: 4, type: "mcq",
+                        question: "Sắp xếp các số $3\\sqrt{2};\\; 2\\sqrt{3};\\; \\sqrt{15}$ theo thứ tự tăng dần ta được:",
+                        options: [
+                            { text: "$2\\sqrt{3};\\; \\sqrt{15};\\; 3\\sqrt{2}$.", isCorrect: true },
+                            { text: "$3\\sqrt{2};\\; \\sqrt{15};\\; 2\\sqrt{3}$.", isCorrect: false },
+                            { text: "$\\sqrt{15};\\; 2\\sqrt{3};\\; 3\\sqrt{2}$.", isCorrect: false },
+                            { text: "$2\\sqrt{3};\\; 3\\sqrt{2};\\; \\sqrt{15}$.", isCorrect: false }
+                        ],
+                        hint: "Đưa các thừa số vào trong dấu căn bằng công thức $A\\sqrt{B} = \\sqrt{A^2B}$ (với $A \\ge 0, B \\ge 0$) rồi so sánh.",
+                        explanation: "Ta có $3\\sqrt{2} = \\sqrt{3^2 \\cdot 2} = \\sqrt{18}$ và $2\\sqrt{3} = \\sqrt{2^2 \\cdot 3} = \\sqrt{12}$. Vì $\\sqrt{12} < \\sqrt{15} < \\sqrt{18}$ nên thứ tự tăng dần là $2\\sqrt{3};\\; \\sqrt{15};\\; 3\\sqrt{2}$."
+                    },
+                    {
+                        id: 5, type: "mcq",
+                        question: "Điều kiện xác định của căn thức $\\sqrt{2x-6}$ là:",
+                        options: [
+                            { text: "$x>3$.", isCorrect: false },
+                            { text: "$x\\le 3$.", isCorrect: false },
+                            { text: "$x\\ge 3$.", isCorrect: true },
+                            { text: "$x\\ne 3$.", isCorrect: false }
+                        ],
+                        hint: "Căn thức bậc hai $\\sqrt{A}$ xác định khi và chỉ khi biểu thức dưới dấu căn $A \\ge 0$.",
+                        explanation: "Biểu thức $\\sqrt{2x-6}$ xác định khi $2x - 6 \\ge 0 \\Leftrightarrow 2x \\ge 6 \\Leftrightarrow x \\ge 3$."
+                    },
+                    {
+                        id: 6, type: "mcq",
+                        question: "Giá trị của biểu thức $\\sqrt[3]{3x-2}$ tại $x=-2$ là:",
+                        options: [
+                            { text: "$2$.", isCorrect: false },
+                            { text: "$-2$.", isCorrect: true },
+                            { text: "$-4$.", isCorrect: false },
+                            { text: "$8$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = -2$ vào biểu thức dưới dấu căn bậc ba rồi tính giá trị.",
+                        explanation: "Thay $x = -2$ vào biểu thức ta được: $\\sqrt[3]{3\\cdot(-2) - 2} = \\sqrt[3]{-6 - 2} = \\sqrt[3]{-8} = -2$."
+                    },
+                    {
+                        id: 7, type: "mcq",
+                        question: "Với $a<0$, biểu thức $\\sqrt{9a^2}$ bằng:",
+                        options: [
+                            { text: "$3a$.", isCorrect: false },
+                            { text: "$-3a$.", isCorrect: true },
+                            { text: "$9a$.", isCorrect: false },
+                            { text: "$-9a$.", isCorrect: false }
+                        ],
+                        hint: "Biến đổi $\\sqrt{9a^2} = \\sqrt{(3a)^2} = |3a|$ và chú ý điều kiện $a < 0$.",
+                        explanation: "Ta có $\\sqrt{9a^2} = \\sqrt{(3a)^2} = |3a|$. Vì $a < 0$ nên $3a < 0$, do đó $|3a| = -3a$."
+                    },
+                    {
+                        id: 8, type: "mcq",
+                        question: "Phương trình nào sau đây là phương trình bậc nhất hai ẩn?",
+                        options: [
+                            { text: "$2x^2+y=1$.", isCorrect: false },
+                            { text: "$0x+0y=5$.", isCorrect: false },
+                            { text: "$3x-2y=4$.", isCorrect: true },
+                            { text: "$\\frac{1}{x}+y=2$.", isCorrect: false }
+                        ],
+                        hint: "Phương trình bậc nhất hai ẩn có dạng $ax + by = c$, trong đó $a, b, c$ là các số đã biết và $a \\ne 0$ hoặc $b \\ne 0$.",
+                        explanation: "Phương trình $3x - 2y = 4$ có dạng $ax + by = c$ với $a = 3 \\ne 0, b = -2 \\ne 0, c = 4$ nên là phương trình bậc nhất hai ẩn."
+                    },
+                    {
+                        id: 9, type: "mcq",
+                        question: "Cặp số $(x;y)$ nào sau đây là nghiệm của phương trình $2x+y=5$?",
+                        options: [
+                            { text: "$(1;3)$.", isCorrect: true },
+                            { text: "$(2;-1)$.", isCorrect: false },
+                            { text: "$(0;3)$.", isCorrect: false },
+                            { text: "$(-1;3)$.", isCorrect: false }
+                        ],
+                        hint: "Thay lần lượt tọa độ $(x; y)$ của từng cặp số vào vế trái phương trình xem có bằng $5$ không.",
+                        explanation: "Thay $x = 1, y = 3$ vào phương trình $2x + y = 5$, ta có $2\\cdot 1 + 3 = 5$ (luôn đúng). Vậy $(1;3)$ là nghiệm của phương trình."
+                    },
+                    {
+                        id: 10, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} x+y=3 \\\\ x-y=1 \\end{cases}$ có nghiệm duy nhất là:",
+                        options: [
+                            { text: "$(1;2)$.", isCorrect: false },
+                            { text: "$(2;1)$.", isCorrect: true },
+                            { text: "$(-2;1)$.", isCorrect: false },
+                            { text: "$(2;-1)$.", isCorrect: false }
+                        ],
+                        hint: "Cộng từng vế hai phương trình của hệ để khử ẩn $y$.",
+                        explanation: "Cộng hai phương trình theo từng vế ta được $2x = 4 \\Leftrightarrow x = 2$. Thay $x = 2$ vào phương trình $x + y = 3$ ta được $2 + y = 3 \\Leftrightarrow y = 1$. Vậy nghiệm duy nhất là $(2;1)$."
+                    },
+                    {
+                        id: 11, type: "mcq",
+                        question: "Nghiệm tổng quát của phương trình $3x-y=2$ là:",
+                        options: [
+                            { text: "$(x; 3x+2)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 3x-2)$ với $x\\in\\mathbb{R}$.", isCorrect: true },
+                            { text: "$(x; 2-3x)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(3y+2; y)$ với $y\\in\\mathbb{R}$.", isCorrect: false }
+                        ],
+                        hint: "Biểu diễn $y$ theo $x$ từ phương trình $3x - y = 2$.",
+                        explanation: "Từ $3x - y = 2 \\Leftrightarrow y = 3x - 2$. Do đó nghiệm tổng quát của phương trình là $(x; 3x-2)$ với $x\\in\\mathbb{R}$."
+                    },
+                    {
+                        id: 12, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} 2x-3y=1 \\\\ -4x+6y=5 \\end{cases}$ có số nghiệm là:",
+                        options: [
+                            { text: "Vô nghiệm.", isCorrect: true },
+                            { text: "Có một nghiệm duy nhất.", isCorrect: false },
+                            { text: "Có hai nghiệm.", isCorrect: false },
+                            { text: "Có vô số nghiệm.", isCorrect: false }
+                        ],
+                        hint: "Nhân hai vế của phương trình thứ nhất với $-2$ rồi so sánh với phương trình thứ hai.",
+                        explanation: "Nhân hai vế phương trình đầu với $-2$ ta được $-4x + 6y = -2$, mâu thuẫn với phương trình thứ hai $-4x + 6y = 5$. Vậy hệ phương trình vô nghiệm."
+                    },
+                    {
+                        id: 13, type: "mcq",
+                        question: "Giá trị của $a$ và $b$ để đường thẳng $y=ax+b$ đi qua hai điểm $A(1;3)$ và $B(-1;-1)$ là:",
+                        options: [
+                            { text: "$a=1; b=2$.", isCorrect: false },
+                            { text: "$a=2; b=1$.", isCorrect: true },
+                            { text: "$a=-2; b=1$.", isCorrect: false },
+                            { text: "$a=2; b=-1$.", isCorrect: false }
+                        ],
+                        hint: "Thay tọa độ điểm $A$ và $B$ vào phương trình đường thẳng $y = ax + b$ để lập hệ phương trình bậc nhất hai ẩn $a, b$.",
+                        explanation: "Vì đường thẳng đi qua $A(1;3)$ và $B(-1;-1)$ nên ta có hệ: $\\begin{cases} a + b = 3 \\\\ -a + b = -1 \\end{cases}$. Cộng từng vế được $2b = 2 \\Leftrightarrow b = 1 \\Rightarrow a = 2$."
+                    },
+                    {
+                        id: 14, type: "mcq",
+                        question: "Một biển báo giao thông quy định tốc độ tối đa cho phép là $50\\text{ km/h}$. Nếu gọi $v\\text{ (km/h)}$ là tốc độ của xe đi đúng quy định thì $v$ phải thoả mãn bất đẳng thức nào sau đây?",
+                        options: [
+                            { text: "$v>50$.", isCorrect: false },
+                            { text: "$v<50$.", isCorrect: false },
+                            { text: "$v\\ge 50$.", isCorrect: false },
+                            { text: "$v\\le 50$.", isCorrect: true }
+                        ],
+                        hint: "'Tối đa cho phép là $50\\text{ km/h}$' nghĩa là tốc độ không được vượt quá $50\\text{ km/h}$ (nhỏ hơn hoặc bằng $50$).",
+                        explanation: "Tốc độ tối đa là $50\\text{ km/h}$ có nghĩa là xe chỉ được phép chạy với tốc độ nhỏ hơn hoặc bằng $50\\text{ km/h}$, tức là $v \\le 50$."
+                    },
+                    {
+                        id: 15, type: "mcq",
+                        question: "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?",
+                        options: [
+                            { text: "$x^2-1>0$.", isCorrect: false },
+                            { text: "$0x+3\\le 0$.", isCorrect: false },
+                            { text: "$-2x+5\\ge 0$.", isCorrect: true },
+                            { text: "$\\frac{2}{x}<1$.", isCorrect: false }
+                        ],
+                        hint: "Bất phương trình bậc nhất một ẩn có dạng $ax + b > 0$ (hoặc $<, \\ge, \\le$) với $a \\ne 0$.",
+                        explanation: "Bất phương trình $-2x + 5 \\ge 0$ có dạng $ax + b \\ge 0$ với $a = -2 \\ne 0$ và $b = 5$ nên là bất phương trình bậc nhất một ẩn."
+                    },
+                    {
+                        id: 16, type: "mcq",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=3\\text{ cm}, AC=4\\text{ cm}, BC=5\\text{ cm}$. Khi đó $\\sin B$ bằng:",
+                        options: [
+                            { text: "$\\frac{3}{5}$.", isCorrect: false },
+                            { text: "$\\frac{4}{5}$.", isCorrect: true },
+                            { text: "$\\frac{4}{3}$.", isCorrect: false },
+                            { text: "$\\frac{3}{4}$.", isCorrect: false }
+                        ],
+                        hint: "Trong tam giác vuông, $\\sin$ của một góc nhọn bằng tỉ số giữa cạnh đối và cạnh huyền.",
+                        explanation: "Trong tam giác $ABC$ vuông tại $A$, cạnh đối diện góc $B$ là $AC = 4\\text{ cm}$, cạnh huyền là $BC = 5\\text{ cm}$. Do đó $\\sin B = \\frac{AC}{BC} = \\frac{4}{5}$."
+                    },
+                    {
+                        id: 17, type: "mcq",
+                        question: "Với mọi góc nhọn $\\alpha$, khẳng định nào sau đây đúng?",
+                        options: [
+                            { text: "$\\sin(90^\\circ-\\alpha)=\\cos\\alpha$.", isCorrect: true },
+                            { text: "$\\tan(90^\\circ-\\alpha)=\\sin\\alpha$.", isCorrect: false },
+                            { text: "$\\cos(90^\\circ-\\alpha)=\\cot\\alpha$.", isCorrect: false },
+                            { text: "$\\cot(90^\\circ-\\alpha)=\\cos\\alpha$.", isCorrect: false }
+                        ],
+                        hint: "Nhớ lại tính chất tỉ số lượng giác của hai góc phụ nhau: 'Sin góc này bằng cosin góc kia'.",
+                        explanation: "Hai góc $(90^\\circ - \\alpha)$ và $\\alpha$ là hai góc phụ nhau nên $\\sin(90^\\circ - \\alpha) = \\cos\\alpha$."
+                    },
+                    {
+                        id: 18, type: "mcq",
+                        question: "Giá trị của $\\tan 45^\\circ$ bằng:",
+                        options: [
+                            { text: "$\\frac{1}{2}$.", isCorrect: false },
+                            { text: "$\\frac{\\sqrt{3}}{3}$.", isCorrect: false },
+                            { text: "$1$.", isCorrect: true },
+                            { text: "$\\sqrt{3}$.", isCorrect: false }
+                        ],
+                        hint: "Xét tam giác vuông cân có góc nhọn bằng $45^\\circ$, hai cạnh góc vuông bằng nhau.",
+                        explanation: "Trong tam giác vuông cân, hai cạnh góc vuông bằng nhau nên tỉ số giữa cạnh đối và cạnh kề của góc $45^\\circ$ bằng $1$, tức là $\\tan 45^\\circ = 1$."
+                    },
+                    {
+                        id: 19, type: "mcq",
+                        question: "Trong một đường tròn bán kính $R$, dây cung có độ dài lớn nhất bằng:",
+                        options: [
+                            { text: "$R$.", isCorrect: false },
+                            { text: "$2R$.", isCorrect: true },
+                            { text: "$\\pi R$.", isCorrect: false },
+                            { text: "$\\frac{R}{2}$.", isCorrect: false }
+                        ],
+                        hint: "Định lí: Trong các dây của một đường tròn, dây lớn nhất là đường kính.",
+                        explanation: "Dây cung lớn nhất của đường tròn chính là đường kính, có độ dài bằng $2R$."
+                    },
+                    {
+                        id: 20, type: "mcq",
+                        question: "Cho hai đường tròn $(O; 5\\text{ cm})$ và $(O'; 3\\text{ cm})$ với $OO'=8\\text{ cm}$. Vị trí tương đối của hai đường tròn đã cho là:",
+                        options: [
+                            { text: "Cắt nhau.", isCorrect: false },
+                            { text: "Tiếp xúc trong.", isCorrect: false },
+                            { text: "Tiếp xúc ngoài.", isCorrect: true },
+                            { text: "Ngoài nhau.", isCorrect: false }
+                        ],
+                        hint: "So sánh khoảng cách hai tâm $OO'$ với tổng hai bán kính $R + r$ và hiệu hai bán kính $R - r$.",
+                        explanation: "Ta có $R + r = 5 + 3 = 8\\text{ cm}$. Vì $OO' = R + r = 8\\text{ cm}$ nên hai đường tròn tiếp xúc ngoài."
+                    },
+                    {
+                        id: 21, type: "tf",
+                        question: "Cho hai số thực $a, b$ thoả mãn $a < b$ và xét bất phương trình $3x-5\\le x+1$.",
+                        statements: [
+                            { label: "a)", text: "$a+2026 < b+2026$.", answer: true },
+                            { label: "b)", text: "$-2a < -2b$.", answer: false },
+                            { label: "c)", text: "Nghiệm của bất phương trình $3x-5\\le x+1$ là $x\\le 3$.", answer: true },
+                            { label: "d)", text: "Giá trị $x=2$ là nghiệm chung của cả hai bất phương trình $3x-5\\le x+1$ và $5-2x<1$.", answer: false }
+                        ],
+                        hint: "Nhớ quy tắc: Nhân cả hai vế của bất đẳng thức với một số âm thì phải đổi chiều bất đẳng thức. Thay $x=2$ vào từng BPT để kiểm tra.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Cộng cùng số $2026$ vào hai vế của $a < b$ ta được $a + 2026 < b + 2026$.</li><li><b>Ý b) Sai:</b> Nhân hai vế của $a < b$ với số âm $-2 < 0$ ta phải đổi chiều thành $-2a > -2b$.</li><li><b>Ý c) Đúng:</b> $3x - 5 \\le x + 1 \\Leftrightarrow 2x \\le 6 \\Leftrightarrow x \\le 3$.</li><li><b>Ý d) Sai:</b> Thay $x = 2$ vào $5 - 2x < 1$ ta được $5 - 4 < 1 \\Leftrightarrow 1 < 1$ (vô lí).</li></ul>"
+                    },
+                    {
+                        id: 22, type: "tf",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=6\\text{ cm}, AC=8\\text{ cm}$.",
+                        statements: [
+                            { label: "a)", text: "Độ dài cạnh huyền $BC$ bằng $10\\text{ cm}$.", answer: true },
+                            { label: "b)", text: "$\\tan B = \\frac{3}{4}$.", answer: false },
+                            { label: "c)", text: "$\\cos C = 0,8$.", answer: true },
+                            { label: "d)", text: "Kẻ đường cao $AH$ của tam giác $ABC$. Độ dài đoạn thẳng $BH$ bằng $3,6\\text{ cm}$.", answer: true }
+                        ],
+                        hint: "Dùng định lí Pythagore tính $BC$; áp dụng công thức tỉ số lượng giác và hệ thức $AB^2 = BH \\cdot BC$ (hoặc $\\cos B = \\frac{BH}{AB} = \\frac{AB}{BC}$).",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Theo định lí Pythagore, $BC = \\sqrt{AB^2 + AC^2} = \\sqrt{6^2 + 8^2} = 10\\text{ cm}$.</li><li><b>Ý b) Sai:</b> $\\tan B = \\frac{AC}{AB} = \\frac{8}{6} = \\frac{4}{3}$.</li><li><b>Ý c) Đúng:</b> $\\cos C = \\frac{AC}{BC} = \\frac{8}{10} = 0,8$.</li><li><b>Ý d) Đúng:</b> Trong $\\Delta AHB$ vuông tại $H$, $BH = AB\\cdot \\cos B = 6 \\cdot \\frac{6}{10} = 3,6\\text{ cm}$.</li></ul>"
+                    }
+                ]
+            },
+
+            "102": {
+                title: "Mã đề 102",
+                questions: [
+                    {
+                        id: 1, type: "mcq",
+                        question: "Căn bậc hai số học của $25$ là:",
+                        options: [
+                            { text: "$5$.", isCorrect: true },
+                            { text: "$-5$.", isCorrect: false },
+                            { text: "$5$ và $-5$.", isCorrect: false },
+                            { text: "$625$.", isCorrect: false }
+                        ],
+                        hint: "Căn bậc hai số học của số không âm $a$ là số không âm $x$ sao cho $x^2 = a$.",
+                        explanation: "Vì $5 > 0$ và $5^2 = 25$ nên căn bậc hai số học của $25$ là $5$."
+                    },
+                    {
+                        id: 2, type: "mcq",
+                        question: "Giá trị của $\\sqrt[3]{-64}$ bằng:",
+                        options: [
+                            { text: "$4$.", isCorrect: false },
+                            { text: "$-4$.", isCorrect: true },
+                            { text: "$-8$.", isCorrect: false },
+                            { text: "$8$.", isCorrect: false }
+                        ],
+                        hint: "Tìm số $x$ thỏa mãn $x^3 = -64$.",
+                        explanation: "Ta có $(-4)^3 = -64$ nên $\\sqrt[3]{-64} = -4$."
+                    },
+                    {
+                        id: 3, type: "mcq",
+                        question: "Rút gọn biểu thức $B = \\sqrt{(3-\\sqrt{10})^2} + 3$ ta được kết quả là:",
+                        options: [
+                            { text: "$6-\\sqrt{10}$.", isCorrect: false },
+                            { text: "$\\sqrt{10}-6$.", isCorrect: false },
+                            { text: "$\\sqrt{10}$.", isCorrect: true },
+                            { text: "$-\\sqrt{10}$.", isCorrect: false }
+                        ],
+                        hint: "Sử dụng $\\sqrt{X^2} = |X|$ và so sánh $3 = \\sqrt{9}$ với $\\sqrt{10}$.",
+                        explanation: "Ta có $B = |3 - \\sqrt{10}| + 3$. Vì $3 = \\sqrt{9} < \\sqrt{10}$ nên $3 - \\sqrt{10} < 0 \\Rightarrow |3 - \\sqrt{10}| = \\sqrt{10} - 3$. Vậy $B = \\sqrt{10} - 3 + 3 = \\sqrt{10}$."
+                    },
+                    {
+                        id: 4, type: "mcq",
+                        question: "Sắp xếp các số $2\\sqrt{5};\\; 3\\sqrt{2};\\; \\sqrt{19}$ theo thứ tự giảm dần ta được:",
+                        options: [
+                            { text: "$2\\sqrt{5};\\; \\sqrt{19};\\; 3\\sqrt{2}$.", isCorrect: true },
+                            { text: "$3\\sqrt{2};\\; \\sqrt{19};\\; 2\\sqrt{5}$.", isCorrect: false },
+                            { text: "$\\sqrt{19};\\; 2\\sqrt{5};\\; 3\\sqrt{2}$.", isCorrect: false },
+                            { text: "$2\\sqrt{5};\\; 3\\sqrt{2};\\; \\sqrt{19}$.", isCorrect: false }
+                        ],
+                        hint: "Đưa thừa số vào trong dấu căn để so sánh các căn bậc hai.",
+                        explanation: "Ta có $2\\sqrt{5} = \\sqrt{20}$ và $3\\sqrt{2} = \\sqrt{18}$. Vì $\\sqrt{20} > \\sqrt{19} > \\sqrt{18}$ nên thứ tự giảm dần là $2\\sqrt{5};\\; \\sqrt{19};\\; 3\\sqrt{2}$."
+                    },
+                    {
+                        id: 5, type: "mcq",
+                        question: "Điều kiện xác định của căn thức $\\sqrt{3x+9}$ là:",
+                        options: [
+                            { text: "$x>-3$.", isCorrect: false },
+                            { text: "$x\\ge 3$.", isCorrect: false },
+                            { text: "$x\\ge -3$.", isCorrect: true },
+                            { text: "$x\\le -3$.", isCorrect: false }
+                        ],
+                        hint: "Giải bất phương trình $3x + 9 \\ge 0$.",
+                        explanation: "Căn thức $\\sqrt{3x+9}$ xác định khi $3x + 9 \\ge 0 \\Leftrightarrow 3x \\ge -9 \\Leftrightarrow x \\ge -3$."
+                    },
+                    {
+                        id: 6, type: "mcq",
+                        question: "Giá trị của biểu thức $\\sqrt[3]{2x+5}$ tại $x=-16$ là:",
+                        options: [
+                            { text: "$3$.", isCorrect: false },
+                            { text: "$-3$.", isCorrect: true },
+                            { text: "$-27$.", isCorrect: false },
+                            { text: "$-9$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = -16$ vào trong căn bậc ba.",
+                        explanation: "Tại $x = -16$, ta có $\\sqrt[3]{2\\cdot(-16) + 5} = \\sqrt[3]{-32 + 5} = \\sqrt[3]{-27} = -3$."
+                    },
+                    {
+                        id: 7, type: "mcq",
+                        question: "Với $x>0$, biểu thức $\\sqrt{16x^2}$ bằng:",
+                        options: [
+                            { text: "$4x$.", isCorrect: true },
+                            { text: "$-4x$.", isCorrect: false },
+                            { text: "$16x$.", isCorrect: false },
+                            { text: "$8x$.", isCorrect: false }
+                        ],
+                        hint: "Khai phương tích $\\sqrt{16x^2} = 4|x|$ và xét dấu của $x$.",
+                        explanation: "Ta có $\\sqrt{16x^2} = \\sqrt{(4x)^2} = |4x|$. Vì $x > 0$ nên $4x > 0 \\Rightarrow |4x| = 4x$."
+                    },
+                    {
+                        id: 8, type: "mcq",
+                        question: "Phương trình nào sau đây không phải là phương trình bậc nhất hai ẩn?",
+                        options: [
+                            { text: "$x-3y=7$.", isCorrect: false },
+                            { text: "$0x+2y=4$.", isCorrect: false },
+                            { text: "$5x+0y=-1$.", isCorrect: false },
+                            { text: "$0x+0y=3$.", isCorrect: true }
+                        ],
+                        hint: "Trong phương trình bậc nhất hai ẩn $ax + by = c$, hai hệ số $a$ và $b$ không được đồng thời bằng $0$.",
+                        explanation: "Phương trình $0x + 0y = 3$ có $a = 0$ và $b = 0$ (đồng thời bằng $0$) nên không phải là phương trình bậc nhất hai ẩn."
+                    },
+                    {
+                        id: 9, type: "mcq",
+                        question: "Cặp số $(x;y)$ nào sau đây là nghiệm của phương trình $3x-y=4$?",
+                        options: [
+                            { text: "$(1;1)$.", isCorrect: false },
+                            { text: "$(2;2)$.", isCorrect: true },
+                            { text: "$(0;4)$.", isCorrect: false },
+                            { text: "$(-1;1)$.", isCorrect: false }
+                        ],
+                        hint: "Thay giá trị $x, y$ vào vế trái $3x - y$ để tìm cặp số cho kết quả bằng $4$.",
+                        explanation: "Thay $x = 2, y = 2$ vào phương trình ta được $3\\cdot 2 - 2 = 4$ (đúng). Vậy $(2;2)$ là nghiệm."
+                    },
+                    {
+                        id: 10, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} x+2y=5 \\\\ x-2y=1 \\end{cases}$ có nghiệm duy nhất là:",
+                        options: [
+                            { text: "$(3;1)$.", isCorrect: true },
+                            { text: "$(1;3)$.", isCorrect: false },
+                            { text: "$(3;-1)$.", isCorrect: false },
+                            { text: "$(2;1,5)$.", isCorrect: false }
+                        ],
+                        hint: "Cộng hai phương trình theo từng vế để tìm $x$, sau đó thế vào để tìm $y$.",
+                        explanation: "Cộng từng vế hai phương trình: $2x = 6 \\Leftrightarrow x = 3$. Thay vào $x + 2y = 5 \\Rightarrow 3 + 2y = 5 \\Leftrightarrow y = 1$. Nghiệm là $(3;1)$."
+                    },
+                    {
+                        id: 11, type: "mcq",
+                        question: "Nghiệm tổng quát của phương trình $2x+y=5$ là:",
+                        options: [
+                            { text: "$(x; 2x-5)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 5-2x)$ với $x\\in\\mathbb{R}$.", isCorrect: true },
+                            { text: "$(x; 2x+5)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(5-2y; y)$ với $y\\in\\mathbb{R}$.", isCorrect: false }
+                        ],
+                        hint: "Rút $y$ theo $x$ từ phương trình $2x + y = 5$.",
+                        explanation: "Ta có $2x + y = 5 \\Leftrightarrow y = 5 - 2x$. Vậy nghiệm tổng quát là $(x; 5-2x)$ với $x\\in\\mathbb{R}$."
+                    },
+                    {
+                        id: 12, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} x-2y=3 \\\\ -2x+4y=-6 \\end{cases}$ có số nghiệm là:",
+                        options: [
+                            { text: "Vô nghiệm.", isCorrect: false },
+                            { text: "Một nghiệm duy nhất.", isCorrect: false },
+                            { text: "Hai nghiệm.", isCorrect: false },
+                            { text: "Vô số nghiệm.", isCorrect: true }
+                        ],
+                        hint: "Chia hai vế của phương trình thứ hai cho $-2$ và nhận xét.",
+                        explanation: "Chia hai vế phương trình thứ hai cho $-2$ ta được $x - 2y = 3$, trùng hoàn toàn với phương trình thứ nhất. Do đó hệ có vô số nghiệm."
+                    },
+                    {
+                        id: 13, type: "mcq",
+                        question: "Giá trị của $a$ và $b$ để đường thẳng $y=ax+b$ đi qua hai điểm $M(1;4)$ và $N(-1;0)$ là:",
+                        options: [
+                            { text: "$a=2; b=2$.", isCorrect: true },
+                            { text: "$a=1; b=3$.", isCorrect: false },
+                            { text: "$a=-2; b=2$.", isCorrect: false },
+                            { text: "$a=2; b=-2$.", isCorrect: false }
+                        ],
+                        hint: "Thay tọa độ $M$ và $N$ vào $y = ax + b$ để giải hệ phương trình tìm $a, b$.",
+                        explanation: "Ta có hệ: $\\begin{cases} a + b = 4 \\\\ -a + b = 0 \\end{cases}$. Cộng từng vế được $2b = 4 \\Leftrightarrow b = 2$, suy ra $a = 2$."
+                    },
+                    {
+                        id: 14, type: "mcq",
+                        question: "Một thang máy quy định tải trọng tối đa cho phép là $750\\text{ kg}$. Nếu gọi $m\\text{ (kg)}$ là tổng khối lượng người và hàng hoá trong thang máy đi đúng quy định thì $m$ phải thoả mãn bất đẳng thức nào sau đây?",
+                        options: [
+                            { text: "$m>750$.", isCorrect: false },
+                            { text: "$m<750$.", isCorrect: false },
+                            { text: "$m\\le 750$.", isCorrect: true },
+                            { text: "$m\\ge 750$.", isCorrect: false }
+                        ],
+                        hint: "Tải trọng tối đa $750\\text{ kg}$ nghĩa là khối lượng không được lớn hơn $750\\text{ kg}$.",
+                        explanation: "Để thang máy hoạt động đúng quy định, tổng khối lượng $m$ không vượt quá $750\\text{ kg}$, tức là $m \\le 750$."
+                    },
+                    {
+                        id: 15, type: "mcq",
+                        question: "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?",
+                        options: [
+                            { text: "$3x-7>0$.", isCorrect: true },
+                            { text: "$x^2+2\\le 0$.", isCorrect: false },
+                            { text: "$0x-5<0$.", isCorrect: false },
+                            { text: "$\\frac{1}{x}+2\\ge 0$.", isCorrect: false }
+                        ],
+                        hint: "Kiểm tra dạng $ax + b > 0$ với $a \\ne 0$.",
+                        explanation: "Bất phương trình $3x - 7 > 0$ có $a = 3 \\ne 0$ nên là bất phương trình bậc nhất một ẩn."
+                    },
+                    {
+                        id: 16, type: "mcq",
+                        question: "Cho tam giác $DEF$ vuông tại $D$ có $DE=5\\text{ cm}, DF=12\\text{ cm}, EF=13\\text{ cm}$. Khi đó $\\cos E$ bằng:",
+                        options: [
+                            { text: "$\\frac{12}{13}$.", isCorrect: false },
+                            { text: "$\\frac{5}{13}$.", isCorrect: true },
+                            { text: "$\\frac{5}{12}$.", isCorrect: false },
+                            { text: "$\\frac{12}{5}$.", isCorrect: false }
+                        ],
+                        hint: "Cosin góc nhọn bằng tỉ số giữa cạnh kề và cạnh huyền.",
+                        explanation: "Trong $\\Delta DEF$ vuông tại $D$, cạnh kề góc $E$ là $DE = 5\\text{ cm}$, cạnh huyền là $EF = 13\\text{ cm}$. Do đó $\\cos E = \\frac{DE}{EF} = \\frac{5}{13}$."
+                    },
+                    {
+                        id: 17, type: "mcq",
+                        question: "Với mọi góc nhọn $\\alpha$, khẳng định nào sau đây đúng?",
+                        options: [
+                            { text: "$\\tan(90^\\circ-\\alpha)=\\cot\\alpha$.", isCorrect: true },
+                            { text: "$\\sin(90^\\circ-\\alpha)=\\tan\\alpha$.", isCorrect: false },
+                            { text: "$\\cos(90^\\circ-\\alpha)=\\cot\\alpha$.", isCorrect: false },
+                            { text: "$\\cot(90^\\circ-\\alpha)=\\sin\\alpha$.", isCorrect: false }
+                        ],
+                        hint: "Hai góc phụ nhau thì tang góc này bằng cotang góc kia.",
+                        explanation: "Vì $(90^\\circ - \\alpha)$ và $\\alpha$ là hai góc phụ nhau nên $\\tan(90^\\circ - \\alpha) = \\cot\\alpha$."
+                    },
+                    {
+                        id: 18, type: "mcq",
+                        question: "Giá trị của $\\sin 30^\\circ$ bằng:",
+                        options: [
+                            { text: "$\\frac{\\sqrt{3}}{2}$.", isCorrect: false },
+                            { text: "$\\frac{\\sqrt{2}}{2}$.", isCorrect: false },
+                            { text: "$\\frac{1}{2}$.", isCorrect: true },
+                            { text: "$\\frac{\\sqrt{3}}{3}$.", isCorrect: false }
+                        ],
+                        hint: "Trong một tam giác vuông có góc nhọn $30^\\circ$, cạnh đối diện góc $30^\\circ$ bằng nửa cạnh huyền.",
+                        explanation: "Theo bảng giá trị lượng giác của các góc đặc biệt, $\\sin 30^\\circ = \\frac{1}{2}$."
+                    },
+                    {
+                        id: 19, type: "mcq",
+                        question: "Cho đường tròn $(O; 6\\text{ cm})$ và điểm $A$ thoả mãn $OA=4\\text{ cm}$. Khẳng định nào sau đây đúng?",
+                        options: [
+                            { text: "$A$ nằm trên $(O)$.", isCorrect: false },
+                            { text: "$A$ nằm ngoài $(O)$.", isCorrect: false },
+                            { text: "$A$ nằm trong $(O)$.", isCorrect: true },
+                            { text: "$A$ trùng với tâm $O$.", isCorrect: false }
+                        ],
+                        hint: "So sánh khoảng cách $OA$ với bán kính $R = 6\\text{ cm}$.",
+                        explanation: "Vì $OA = 4\\text{ cm} < R = 6\\text{ cm}$ nên điểm $A$ nằm trong đường tròn $(O)$."
+                    },
+                    {
+                        id: 20, type: "mcq",
+                        question: "Cho hai đường tròn $(O; 7\\text{ cm})$ và $(O'; 3\\text{ cm})$ với $OO'=4\\text{ cm}$. Vị trí tương đối của hai đường tròn đã cho là:",
+                        options: [
+                            { text: "Cắt nhau.", isCorrect: false },
+                            { text: "Tiếp xúc trong.", isCorrect: true },
+                            { text: "Tiếp xúc ngoài.", isCorrect: false },
+                            { text: "Đựng nhau.", isCorrect: false }
+                        ],
+                        hint: "Tính hiệu hai bán kính $R - r$ và so sánh với $OO'$.",
+                        explanation: "Ta có $R - r = 7 - 3 = 4\\text{ cm}$. Vì $OO' = R - r = 4\\text{ cm}$ nên hai đường tròn tiếp xúc trong."
+                    },
+                    {
+                        id: 21, type: "tf",
+                        question: "Cho hai số thực $m, n$ thoả mãn $m>n$ và xét bất phương trình $2x+3\\ge 5x-6$.",
+                        statements: [
+                            { label: "a)", text: "$m-10 > n-10$.", answer: true },
+                            { label: "b)", text: "$-3m > -3n$.", answer: false },
+                            { label: "c)", text: "Nghiệm của bất phương trình $2x+3\\ge 5x-6$ là $x\\le 3$.", answer: true },
+                            { label: "d)", text: "Số nguyên dương lớn nhất thoả mãn đồng thời hai bất phương trình $2x+3\\ge 5x-6$ và $4x-1<11$ là $x=3$.", answer: false }
+                        ],
+                        hint: "Giải riêng từng bất phương trình rồi tìm giao của hai tập nghiệm để xét số nguyên dương lớn nhất.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Trừ $10$ vào hai vế của $m > n$ giữ nguyên chiều: $m - 10 > n - 10$.</li><li><b>Ý b) Sai:</b> Nhân hai vế với $-3 < 0$ phải đổi chiều thành $-3m < -3n$.</li><li><b>Ý c) Đúng:</b> $2x + 3 \\ge 5x - 6 \\Leftrightarrow -3x \\ge -9 \\Leftrightarrow x \\le 3$.</li><li><b>Ý d) Sai:</b> Bất phương trình $4x - 1 < 11 \\Leftrightarrow x < 3$. Kết hợp $x \\le 3$ và $x < 3$ ta được $x < 3$, nên số nguyên dương lớn nhất là $2$.</li></ul>"
+                    },
+                    {
+                        id: 22, type: "tf",
+                        question: "Cho tam giác $MNP$ vuông tại $M$ có $MN=9\\text{ cm}, MP=12\\text{ cm}$.",
+                        statements: [
+                            { label: "a)", text: "Độ dài cạnh huyền $NP$ bằng $15\\text{ cm}$.", answer: true },
+                            { label: "b)", text: "$\\sin N = \\frac{4}{5}$.", answer: true },
+                            { label: "c)", text: "$\\tan P = \\frac{4}{3}$.", answer: false },
+                            { label: "d)", text: "Kẻ đường cao $MK$ của tam giác $MNP$. Độ dài đoạn thẳng $MK$ bằng $7,2\\text{ cm}$.", answer: true }
+                        ],
+                        hint: "Tính $NP$ theo Pythagore. Sử dụng diện tích tam giác $S_{MNP} = \\frac{1}{2}MN\\cdot MP = \\frac{1}{2}MK\\cdot NP$ để tính $MK$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> $NP = \\sqrt{9^2 + 12^2} = \\sqrt{225} = 15\\text{ cm}$.</li><li><b>Ý b) Đúng:</b> $\\sin N = \\frac{MP}{NP} = \\frac{12}{15} = \\frac{4}{5}$.</li><li><b>Ý c) Sai:</b> $\\tan P = \\frac{MN}{MP} = \\frac{9}{12} = \\frac{3}{4}$.</li><li><b>Ý d) Đúng:</b> $MK = \\frac{MN\\cdot MP}{NP} = \\frac{9\\cdot 12}{15} = 7,2\\text{ cm}$.</li></ul>"
+                    }
+                ]
+            },
+
+            "103": {
+                title: "Mã đề 103",
+                questions: [
+                    {
+                        id: 1, type: "mcq",
+                        question: "Căn bậc hai của $36$ là:",
+                        options: [
+                            { text: "$6$.", isCorrect: false },
+                            { text: "$-6$.", isCorrect: false },
+                            { text: "$6$ và $-6$.", isCorrect: true },
+                            { text: "$1296$.", isCorrect: false }
+                        ],
+                        hint: "Số dương $36$ có hai căn bậc hai đối nhau.",
+                        explanation: "Vì $6^2 = 36$ và $(-6)^2 = 36$ nên căn bậc hai của $36$ là $6$ và $-6$."
+                    },
+                    {
+                        id: 2, type: "mcq",
+                        question: "Giá trị của $\\sqrt[3]{-125}$ bằng:",
+                        options: [
+                            { text: "$5$.", isCorrect: false },
+                            { text: "$-5$.", isCorrect: true },
+                            { text: "$-25$.", isCorrect: false },
+                            { text: "$25$.", isCorrect: false }
+                        ],
+                        hint: "Tìm số lập phương lên bằng $-125$.",
+                        explanation: "Vì $(-5)^3 = -125$ nên $\\sqrt[3]{-125} = -5$."
+                    },
+                    {
+                        id: 3, type: "mcq",
+                        question: "Rút gọn biểu thức $C = \\sqrt{(\\sqrt{7}-3)^2} + \\sqrt{7}$ ta được kết quả là:",
+                        options: [
+                            { text: "$2\\sqrt{7}-3$.", isCorrect: false },
+                            { text: "$3-2\\sqrt{7}$.", isCorrect: false },
+                            { text: "$3$.", isCorrect: true },
+                            { text: "$-3$.", isCorrect: false }
+                        ],
+                        hint: "So sánh $\\sqrt{7}$ với $3 = \\sqrt{9}$ để bỏ dấu giá trị tuyệt đối.",
+                        explanation: "Ta có $C = |\\sqrt{7} - 3| + \\sqrt{7}$. Vì $\\sqrt{7} < \\sqrt{9} = 3$ nên $|\\sqrt{7} - 3| = 3 - \\sqrt{7}$. Vậy $C = 3 - \\sqrt{7} + \\sqrt{7} = 3$."
+                    },
+                    {
+                        id: 4, type: "mcq",
+                        question: "Sắp xếp các số $\\sqrt{26};\\; 3\\sqrt{3};\\; 2\\sqrt{6}$ theo thứ tự tăng dần ta được:",
+                        options: [
+                            { text: "$2\\sqrt{6};\\; \\sqrt{26};\\; 3\\sqrt{3}$.", isCorrect: true },
+                            { text: "$3\\sqrt{3};\\; \\sqrt{26};\\; 2\\sqrt{6}$.", isCorrect: false },
+                            { text: "$\\sqrt{26};\\; 2\\sqrt{6};\\; 3\\sqrt{3}$.", isCorrect: false },
+                            { text: "$2\\sqrt{6};\\; 3\\sqrt{3};\\; \\sqrt{26}$.", isCorrect: false }
+                        ],
+                        hint: "Đưa các số ra ngoài dấu căn vào lại trong dấu căn: $3\\sqrt{3} = \\sqrt{27}$, $2\\sqrt{6} = \\sqrt{24}$.",
+                        explanation: "Ta có $2\\sqrt{6} = \\sqrt{24}$ và $3\\sqrt{3} = \\sqrt{27}$. Vì $\\sqrt{24} < \\sqrt{26} < \\sqrt{27}$ nên thứ tự tăng dần là $2\\sqrt{6};\\; \\sqrt{26};\\; 3\\sqrt{3}$."
+                    },
+                    {
+                        id: 5, type: "mcq",
+                        question: "Điều kiện xác định của căn thức $\\sqrt{4-2x}$ là:",
+                        options: [
+                            { text: "$x\\ge 2$.", isCorrect: false },
+                            { text: "$x\\le 2$.", isCorrect: true },
+                            { text: "$x<2$.", isCorrect: false },
+                            { text: "$x>2$.", isCorrect: false }
+                        ],
+                        hint: "Chú ý đổi chiều bất phương trình khi chia cho hệ số âm $-2$.",
+                        explanation: "Căn thức xác định khi $4 - 2x \\ge 0 \\Leftrightarrow -2x \\ge -4 \\Leftrightarrow x \\le 2$."
+                    },
+                    {
+                        id: 6, type: "mcq",
+                        question: "Giá trị của biểu thức $\\sqrt[3]{5x+2}$ tại $x=5$ là:",
+                        options: [
+                            { text: "$3$.", isCorrect: true },
+                            { text: "$-3$.", isCorrect: false },
+                            { text: "$9$.", isCorrect: false },
+                            { text: "$27$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = 5$ vào biểu thức $5x + 2$ rồi tính căn bậc ba.",
+                        explanation: "Tại $x = 5$, ta có $\\sqrt[3]{5\\cdot 5 + 2} = \\sqrt[3]{27} = 3$."
+                    },
+                    {
+                        id: 7, type: "mcq",
+                        question: "Với $y<0$, biểu thức $\\sqrt{25y^2}$ bằng:",
+                        options: [
+                            { text: "$5y$.", isCorrect: false },
+                            { text: "$-5y$.", isCorrect: true },
+                            { text: "$25y$.", isCorrect: false },
+                            { text: "$-25y$.", isCorrect: false }
+                        ],
+                        hint: "Viết $\\sqrt{25y^2} = |5y|$ và áp dụng điều kiện $y < 0$.",
+                        explanation: "Ta có $\\sqrt{25y^2} = |5y|$. Vì $y < 0$ nên $5y < 0 \\Rightarrow |5y| = -5y$."
+                    },
+                    {
+                        id: 8, type: "mcq",
+                        question: "Phương trình nào sau đây là phương trình bậc nhất hai ẩn?",
+                        options: [
+                            { text: "$x^2+2y=3$.", isCorrect: false },
+                            { text: "$\\frac{1}{x}+2y=1$.", isCorrect: false },
+                            { text: "$0x+0y=0$.", isCorrect: false },
+                            { text: "$4x+5y=-2$.", isCorrect: true }
+                        ],
+                        hint: "Phương trình bậc nhất hai ẩn có dạng $ax + by = c$ với $a^2 + b^2 \\ne 0$.",
+                        explanation: "Phương trình $4x + 5y = -2$ thỏa mãn định nghĩa phương trình bậc nhất hai ẩn với $a = 4, b = 5$."
+                    },
+                    {
+                        id: 9, type: "mcq",
+                        question: "Cặp số $(x;y)$ nào sau đây là nghiệm của phương trình $x+3y=7$?",
+                        options: [
+                            { text: "$(1;2)$.", isCorrect: true },
+                            { text: "$(2;1)$.", isCorrect: false },
+                            { text: "$(4;-1)$.", isCorrect: false },
+                            { text: "$(0;2)$.", isCorrect: false }
+                        ],
+                        hint: "Thay lần lượt các cặp số $(x; y)$ vào vế trái $x + 3y$.",
+                        explanation: "Thay $x = 1, y = 2$ ta được $1 + 3\\cdot 2 = 7$ (đúng). Vậy $(1;2)$ là nghiệm."
+                    },
+                    {
+                        id: 10, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} 2x+y=5 \\\\ 2x-y=3 \\end{cases}$ có nghiệm duy nhất là:",
+                        options: [
+                            { text: "$(1;2)$.", isCorrect: false },
+                            { text: "$(2;1)$.", isCorrect: true },
+                            { text: "$(2;-1)$.", isCorrect: false },
+                            { text: "$(-2;1)$.", isCorrect: false }
+                        ],
+                        hint: "Cộng từng vế hai phương trình của hệ để tìm $x$.",
+                        explanation: "Cộng từng vế hai phương trình: $4x = 8 \\Leftrightarrow x = 2$. Thay $x = 2$ vào $2x + y = 5 \\Rightarrow 4 + y = 5 \\Leftrightarrow y = 1$. Nghiệm là $(2;1)$."
+                    },
+                    {
+                        id: 11, type: "mcq",
+                        question: "Nghiệm tổng quát của phương trình $4x-y=1$ là:",
+                        options: [
+                            { text: "$(x; 4x+1)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 1-4x)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 4x-1)$ với $x\\in\\mathbb{R}$.", isCorrect: true },
+                            { text: "$(4y+1; y)$ với $y\\in\\mathbb{R}$.", isCorrect: false }
+                        ],
+                        hint: "Biểu diễn $y$ theo $x$: $y = 4x - 1$.",
+                        explanation: "Từ $4x - y = 1 \\Leftrightarrow y = 4x - 1$. Nghiệm tổng quát là $(x; 4x-1)$ với $x\\in\\mathbb{R}$."
+                    },
+                    {
+                        id: 12, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} 3x-y=2 \\\\ 6x-2y=5 \\end{cases}$ có số nghiệm là:",
+                        options: [
+                            { text: "Vô nghiệm.", isCorrect: true },
+                            { text: "Một nghiệm duy nhất.", isCorrect: false },
+                            { text: "Hai nghiệm.", isCorrect: false },
+                            { text: "Vô số nghiệm.", isCorrect: false }
+                        ],
+                        hint: "Nhân phương trình thứ nhất với $2$ rồi so sánh với phương trình thứ hai.",
+                        explanation: "Nhân hai vế phương trình đầu với $2$ được $6x - 2y = 4$, mâu thuẫn với $6x - 2y = 5$. Vậy hệ vô nghiệm."
+                    },
+                    {
+                        id: 13, type: "mcq",
+                        question: "Giá trị của $a$ và $b$ để đường thẳng $y=ax+b$ đi qua hai điểm $P(2;5)$ và $Q(-1;-1)$ là:",
+                        options: [
+                            { text: "$a=1; b=3$.", isCorrect: false },
+                            { text: "$a=2; b=1$.", isCorrect: true },
+                            { text: "$a=-2; b=1$.", isCorrect: false },
+                            { text: "$a=2; b=-1$.", isCorrect: false }
+                        ],
+                        hint: "Thay tọa độ $P(2;5)$ và $Q(-1;-1)$ vào $y = ax + b$ rồi trừ từng vế.",
+                        explanation: "Ta có hệ: $\\begin{cases} 2a + b = 5 \\\\ -a + b = -1 \\end{cases}$. Trừ từng vế hai phương trình: $3a = 6 \\Leftrightarrow a = 2$, suy ra $b = 1$."
+                    },
+                    {
+                        id: 14, type: "mcq",
+                        question: "Biển báo giao thông R.306 quy định tốc độ tối thiểu cho phép là $60\\text{ km/h}$. Nếu gọi $v\\text{ (km/h)}$ là tốc độ của xe đi đúng quy định thì $v$ phải thoả mãn bất đẳng thức nào sau đây?",
+                        options: [
+                            { text: "$v<60$.", isCorrect: false },
+                            { text: "$v>60$.", isCorrect: false },
+                            { text: "$v\\le 60$.", isCorrect: false },
+                            { text: "$v\\ge 60$.", isCorrect: true }
+                        ],
+                        hint: "'Tốc độ tối thiểu' nghĩa là tốc độ ít nhất phải đạt mức đó (lớn hơn hoặc bằng).",
+                        explanation: "Tốc độ tối thiểu cho phép là $60\\text{ km/h}$ nên xe đi đúng quy định phải có tốc độ $v \\ge 60$."
+                    },
+                    {
+                        id: 15, type: "mcq",
+                        question: "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?",
+                        options: [
+                            { text: "$x^3-2<0$.", isCorrect: false },
+                            { text: "$0x+4\\ge 0$.", isCorrect: false },
+                            { text: "$5-4x\\le 0$.", isCorrect: true },
+                            { text: "$\\frac{3}{x}>2$.", isCorrect: false }
+                        ],
+                        hint: "Bất phương trình $5 - 4x \\le 0$ có thể viết thành $-4x + 5 \\le 0$.",
+                        explanation: "Bất phương trình $5 - 4x \\le 0$ có dạng $ax + b \\le 0$ với $a = -4 \\ne 0, b = 5$ nên là bất phương trình bậc nhất một ẩn."
+                    },
+                    {
+                        id: 16, type: "mcq",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=8\\text{ cm}, AC=6\\text{ cm}, BC=10\\text{ cm}$. Khi đó $\\tan C$ bằng:",
+                        options: [
+                            { text: "$\\frac{4}{3}$.", isCorrect: true },
+                            { text: "$\\frac{3}{4}$.", isCorrect: false },
+                            { text: "$\\frac{4}{5}$.", isCorrect: false },
+                            { text: "$\\frac{3}{5}$.", isCorrect: false }
+                        ],
+                        hint: "Tang góc nhọn bằng cạnh đối chia cạnh kề. Cạnh đối của góc $C$ là $AB$.",
+                        explanation: "Trong $\\Delta ABC$ vuông tại $A$, $\\tan C = \\frac{AB}{AC} = \\frac{8}{6} = \\frac{4}{3}$."
+                    },
+                    {
+                        id: 17, type: "mcq",
+                        question: "Với mọi góc nhọn $\\alpha$, khẳng định nào sau đây sai?",
+                        options: [
+                            { text: "$\\sin(90^\\circ-\\alpha)=\\cos\\alpha$.", isCorrect: false },
+                            { text: "$\\cos(90^\\circ-\\alpha)=\\sin\\alpha$.", isCorrect: false },
+                            { text: "$\\tan(90^\\circ-\\alpha)=\\cot\\alpha$.", isCorrect: false },
+                            { text: "$\\tan(90^\\circ-\\alpha)=\\sin\\alpha$.", isCorrect: true }
+                        ],
+                        hint: "Đề bài hỏi khẳng định SAI. Kiểm tra công thức tỉ số lượng giác của hai góc phụ nhau.",
+                        explanation: "Với góc nhọn $\\alpha$, $\\tan(90^\\circ - \\alpha) = \\cot\\alpha$, không bằng $\\sin\\alpha$. Do đó khẳng định D sai."
+                    },
+                    {
+                        id: 18, type: "mcq",
+                        question: "Giá trị của $\\cos 60^\\circ$ bằng:",
+                        options: [
+                            { text: "$\\frac{\\sqrt{3}}{2}$.", isCorrect: false },
+                            { text: "$\\frac{1}{2}$.", isCorrect: true },
+                            { text: "$\\frac{\\sqrt{2}}{2}$.", isCorrect: false },
+                            { text: "$\\sqrt{3}$.", isCorrect: false }
+                        ],
+                        hint: "Hai góc $60^\\circ$ và $30^\\circ$ phụ nhau nên $\\cos 60^\\circ = \\sin 30^\\circ$.",
+                        explanation: "Ta có $\\cos 60^\\circ = \\sin 30^\\circ = \\frac{1}{2}$."
+                    },
+                    {
+                        id: 19, type: "mcq",
+                        question: "Một đường tròn có bao nhiêu trục đối xứng?",
+                        options: [
+                            { text: "$1$.", isCorrect: false },
+                            { text: "$2$.", isCorrect: false },
+                            { text: "$4$.", isCorrect: false },
+                            { text: "Vô số.", isCorrect: true }
+                        ],
+                        hint: "Bất kì đường thẳng nào đi qua tâm đường tròn cũng là trục đối xứng của nó.",
+                        explanation: "Đường tròn là hình có trục đối xứng và bất kì đường thẳng nào đi qua tâm của đường tròn cũng là trục đối xứng của đường tròn đó. Vậy có vô số trục đối xứng."
+                    },
+                    {
+                        id: 20, type: "mcq",
+                        question: "Cho hai đường tròn $(O; 6\\text{ cm})$ và $(O'; 4\\text{ cm})$ với $OO'=5\\text{ cm}$. Vị trí tương đối của hai đường tròn đã cho là:",
+                        options: [
+                            { text: "Cắt nhau.", isCorrect: true },
+                            { text: "Tiếp xúc ngoài.", isCorrect: false },
+                            { text: "Tiếp xúc trong.", isCorrect: false },
+                            { text: "Ngoài nhau.", isCorrect: false }
+                        ],
+                        hint: "So sánh $OO'$ với $R - r$ và $R + r$.",
+                        explanation: "Ta có $R - r = 6 - 4 = 2\\text{ cm}$ và $R + r = 6 + 4 = 10\\text{ cm}$. Vì $R - r < OO' < R + r$ ($2 < 5 < 10$) nên hai đường tròn cắt nhau."
+                    },
+                    {
+                        id: 21, type: "tf",
+                        question: "Cho hai số thực $x_1, x_2$ thoả mãn $x_1 < x_2$ và xét bất phương trình $4x-7<2x+3$.",
+                        statements: [
+                            { label: "a)", text: "$x_1+15 < x_2+15$.", answer: true },
+                            { label: "b)", text: "$5x_1 > 5x_2$.", answer: false },
+                            { label: "c)", text: "Nghiệm của bất phương trình $4x-7<2x+3$ là $x<5$.", answer: true },
+                            { label: "d)", text: "Có tất cả $4$ số nguyên dương là nghiệm của bất phương trình $4x-7<2x+3$.", answer: true }
+                        ],
+                        hint: "Giải BPT $4x - 7 < 2x + 3$ rồi liệt kê các số nguyên dương ($x \\in \\mathbb{N}^*$) nhỏ hơn $5$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Cộng $15$ vào hai vế của $x_1 < x_2$ giữ nguyên chiều.</li><li><b>Ý b) Sai:</b> Nhân hai vế với số dương $5 > 0$ phải giữ nguyên chiều: $5x_1 < 5x_2$.</li><li><b>Ý c) Đúng:</b> $4x - 7 < 2x + 3 \\Leftrightarrow 2x < 10 \\Leftrightarrow x < 5$.</li><li><b>Ý d) Đúng:</b> Các số nguyên dương thỏa mãn $x < 5$ là $1, 2, 3, 4$ (có tất cả $4$ số).</li></ul>"
+                    },
+                    {
+                        id: 22, type: "tf",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=5\\text{ cm}, AC=12\\text{ cm}$.",
+                        statements: [
+                            { label: "a)", text: "Độ dài cạnh huyền $BC$ bằng $13\\text{ cm}$.", answer: true },
+                            { label: "b)", text: "$\\cos B = \\frac{5}{13}$.", answer: true },
+                            { label: "c)", text: "$\\cot C = \\frac{5}{12}$.", answer: false },
+                            { label: "d)", text: "Kẻ đường cao $AH$ của tam giác $ABC$. Độ dài đoạn thẳng $CH$ lớn hơn $11\\text{ cm}$.", answer: true }
+                        ],
+                        hint: "Bộ ba Pythagore $(5, 12, 13)$. Dùng $\\cos C = \\frac{CH}{AC} = \\frac{AC}{BC}$ để tính $CH$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> $BC = \\sqrt{5^2 + 12^2} = \\sqrt{169} = 13\\text{ cm}$.</li><li><b>Ý b) Đúng:</b> $\\cos B = \\frac{AB}{BC} = \\frac{5}{13}$.</li><li><b>Ý c) Sai:</b> $\\cot C = \\frac{AC}{AB} = \\frac{12}{5}$.</li><li><b>Ý d) Đúng:</b> $CH = AC\\cdot \\cos C = 12 \\cdot \\frac{12}{13} = \\frac{144}{13} \\approx 11,08\\text{ cm} > 11\\text{ cm}$.</li></ul>"
+                    }
+                ]
+            },
+
+            "104": {
+                title: "Mã đề 104",
+                questions: [
+                    {
+                        id: 1, type: "mcq",
+                        question: "Căn bậc hai của $64$ là:",
+                        options: [
+                            { text: "$8$.", isCorrect: false },
+                            { text: "$-8$.", isCorrect: false },
+                            { text: "$8$ và $-8$.", isCorrect: true },
+                            { text: "$4096$.", isCorrect: false }
+                        ],
+                        hint: "Số dương $64$ có hai căn bậc hai đối nhau.",
+                        explanation: "Vì $8^2 = 64$ và $(-8)^2 = 64$ nên căn bậc hai của $64$ là $8$ và $-8$."
+                    },
+                    {
+                        id: 2, type: "mcq",
+                        question: "Giá trị của $\\sqrt[3]{-64}$ bằng:",
+                        options: [
+                            { text: "$-4$.", isCorrect: true },
+                            { text: "$4$.", isCorrect: false },
+                            { text: "$-8$.", isCorrect: false },
+                            { text: "$8$.", isCorrect: false }
+                        ],
+                        hint: "Tính $(-4)^3$.",
+                        explanation: "Vì $(-4)^3 = -64$ nên $\\sqrt[3]{-64} = -4$."
+                    },
+                    {
+                        id: 3, type: "mcq",
+                        question: "Rút gọn biểu thức $A = \\sqrt{(3-\\sqrt{10})^2} + 3$ ta được kết quả là:",
+                        options: [
+                            { text: "$6-\\sqrt{10}$.", isCorrect: false },
+                            { text: "$\\sqrt{10}$.", isCorrect: true },
+                            { text: "$-\\sqrt{10}$.", isCorrect: false },
+                            { text: "$\\sqrt{10}-6$.", isCorrect: false }
+                        ],
+                        hint: "So sánh $3$ và $\\sqrt{10}$ khi phá dấu giá trị tuyệt đối $|3 - \\sqrt{10}|$.",
+                        explanation: "Ta có $A = |3 - \\sqrt{10}| + 3 = (\\sqrt{10} - 3) + 3 = \\sqrt{10}$ (do $3 = \\sqrt{9} < \\sqrt{10}$)."
+                    },
+                    {
+                        id: 4, type: "mcq",
+                        question: "Sắp xếp các số $2\\sqrt{5};\\; 3\\sqrt{2};\\; \\sqrt{19}$ theo thứ tự tăng dần ta được:",
+                        options: [
+                            { text: "$3\\sqrt{2};\\; \\sqrt{19};\\; 2\\sqrt{5}$.", isCorrect: true },
+                            { text: "$2\\sqrt{5};\\; \\sqrt{19};\\; 3\\sqrt{2}$.", isCorrect: false },
+                            { text: "$\\sqrt{19};\\; 3\\sqrt{2};\\; 2\\sqrt{5}$.", isCorrect: false },
+                            { text: "$3\\sqrt{2};\\; 2\\sqrt{5};\\; \\sqrt{19}$.", isCorrect: false }
+                        ],
+                        hint: "Đưa thừa số vào trong dấu căn: $3\\sqrt{2} = \\sqrt{18}$, $2\\sqrt{5} = \\sqrt{20}$.",
+                        explanation: "Vì $\\sqrt{18} < \\sqrt{19} < \\sqrt{20}$ nên sắp xếp theo thứ tự tăng dần là $3\\sqrt{2};\\; \\sqrt{19};\\; 2\\sqrt{5}$."
+                    },
+                    {
+                        id: 5, type: "mcq",
+                        question: "Điều kiện xác định của căn thức $\\sqrt{3x-9}$ là:",
+                        options: [
+                            { text: "$x>3$.", isCorrect: false },
+                            { text: "$x\\le 3$.", isCorrect: false },
+                            { text: "$x\\ge 3$.", isCorrect: true },
+                            { text: "$x\\ne 3$.", isCorrect: false }
+                        ],
+                        hint: "Giải bất phương trình $3x - 9 \\ge 0$.",
+                        explanation: "Căn thức xác định khi $3x - 9 \\ge 0 \\Leftrightarrow 3x \\ge 9 \\Leftrightarrow x \\ge 3$."
+                    },
+                    {
+                        id: 6, type: "mcq",
+                        question: "Giá trị của biểu thức $\\sqrt[3]{5x-3}$ tại $x=-1$ là:",
+                        options: [
+                            { text: "$2$.", isCorrect: false },
+                            { text: "$-2$.", isCorrect: true },
+                            { text: "$-8$.", isCorrect: false },
+                            { text: "$8$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = -1$ vào trong căn bậc ba.",
+                        explanation: "Tại $x = -1$, ta có $\\sqrt[3]{5\\cdot(-1) - 3} = \\sqrt[3]{-8} = -2$."
+                    },
+                    {
+                        id: 7, type: "mcq",
+                        question: "Với $a<0$, biểu thức $\\sqrt{16a^2}$ bằng:",
+                        options: [
+                            { text: "$4a$.", isCorrect: false },
+                            { text: "$-4a$.", isCorrect: true },
+                            { text: "$16a$.", isCorrect: false },
+                            { text: "$-16a$.", isCorrect: false }
+                        ],
+                        hint: "Ta có $\\sqrt{16a^2} = |4a|$. Với $a < 0$ thì $|4a| = ?$",
+                        explanation: "Vì $a < 0$ nên $4a < 0 \\Rightarrow \\sqrt{16a^2} = |4a| = -4a$."
+                    },
+                    {
+                        id: 8, type: "mcq",
+                        question: "Phương trình nào sau đây là phương trình bậc nhất hai ẩn?",
+                        options: [
+                            { text: "$x^2+2y=3$.", isCorrect: false },
+                            { text: "$0x+0y=7$.", isCorrect: false },
+                            { text: "$5x-y=2$.", isCorrect: true },
+                            { text: "$\\frac{2}{x}+y=1$.", isCorrect: false }
+                        ],
+                        hint: "Phương trình bậc nhất hai ẩn có dạng $ax + by = c$ ($a \\ne 0$ hoặc $b \\ne 0$).",
+                        explanation: "Phương trình $5x - y = 2$ là phương trình bậc nhất hai ẩn với $a = 5, b = -1, c = 2$."
+                    },
+                    {
+                        id: 9, type: "mcq",
+                        question: "Cặp số $(x;y)$ nào sau đây là nghiệm của phương trình $x-3y=4$?",
+                        options: [
+                            { text: "$(1;-1)$.", isCorrect: true },
+                            { text: "$(2;1)$.", isCorrect: false },
+                            { text: "$(-1;1)$.", isCorrect: false },
+                            { text: "$(4;1)$.", isCorrect: false }
+                        ],
+                        hint: "Thay từng cặp số vào vế trái $x - 3y$.",
+                        explanation: "Thay $x = 1, y = -1$ vào phương trình ta được $1 - 3\\cdot(-1) = 1 + 3 = 4$ (đúng)."
+                    },
+                    {
+                        id: 10, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} 2x+y=5 \\\\ x-y=1 \\end{cases}$ có nghiệm duy nhất là:",
+                        options: [
+                            { text: "$(1;2)$.", isCorrect: false },
+                            { text: "$(2;1)$.", isCorrect: true },
+                            { text: "$(-2;1)$.", isCorrect: false },
+                            { text: "$(2;-1)$.", isCorrect: false }
+                        ],
+                        hint: "Cộng từng vế hai phương trình để tìm $x$.",
+                        explanation: "Cộng hai phương trình: $3x = 6 \\Leftrightarrow x = 2$. Thay $x = 2$ vào $x - y = 1 \\Rightarrow y = 1$. Nghiệm là $(2;1)$."
+                    },
+                    {
+                        id: 11, type: "mcq",
+                        question: "Nghiệm tổng quát của phương trình $2x+y=7$ là:",
+                        options: [
+                            { text: "$(x; 2x+7)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 7-2x)$ với $x\\in\\mathbb{R}$.", isCorrect: true },
+                            { text: "$(x; 2x-7)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(7-2y; y)$ với $y\\in\\mathbb{R}$.", isCorrect: false }
+                        ],
+                        hint: "Rút $y$ theo $x$ từ $2x + y = 7$.",
+                        explanation: "Ta có $y = 7 - 2x$, vậy nghiệm tổng quát là $(x; 7-2x)$ với $x\\in\\mathbb{R}$."
+                    },
+                    {
+                        id: 12, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} x-2y=3 \\\\ -2x+4y=-6 \\end{cases}$ có số nghiệm là:",
+                        options: [
+                            { text: "Vô nghiệm.", isCorrect: false },
+                            { text: "Một nghiệm duy nhất.", isCorrect: false },
+                            { text: "Hai nghiệm.", isCorrect: false },
+                            { text: "Vô số nghiệm.", isCorrect: true }
+                        ],
+                        hint: "Nhân hai vế phương trình thứ nhất với $-2$ để so sánh với phương trình thứ hai.",
+                        explanation: "Nhân phương trình đầu với $-2$ ta được $-2x + 4y = -6$, trùng với phương trình thứ hai. Hệ có vô số nghiệm."
+                    },
+                    {
+                        id: 13, type: "mcq",
+                        question: "Giá trị của $a$ và $b$ để đường thẳng $y=ax+b$ đi qua hai điểm $A(1;4)$ và $B(2;7)$ là:",
+                        options: [
+                            { text: "$a=3; b=1$.", isCorrect: true },
+                            { text: "$a=1; b=3$.", isCorrect: false },
+                            { text: "$a=-3; b=7$.", isCorrect: false },
+                            { text: "$a=2; b=2$.", isCorrect: false }
+                        ],
+                        hint: "Lập hệ phương trình từ tọa độ điểm $A$ và điểm $B$.",
+                        explanation: "Ta có hệ: $\\begin{cases} a + b = 4 \\\\ 2a + b = 7 \\end{cases}$. Trừ hai phương trình được $a = 3$, suy ra $b = 1$."
+                    },
+                    {
+                        id: 14, type: "mcq",
+                        question: "Một cây cầu quy định tải trọng tối đa cho phép là $10$ tấn. Nếu gọi $m$ (tấn) là khối lượng của xe qua cầu đúng quy định thì $m$ thoả mãn bất đẳng thức nào sau đây?",
+                        options: [
+                            { text: "$m>10$.", isCorrect: false },
+                            { text: "$m<10$.", isCorrect: false },
+                            { text: "$m\\ge 10$.", isCorrect: false },
+                            { text: "$m\\le 10$.", isCorrect: true }
+                        ],
+                        hint: "Tải trọng tối đa $10$ tấn nghĩa là $m$ không được vượt quá $10$ tấn.",
+                        explanation: "Xe qua cầu đúng quy định thì khối lượng $m$ phải nhỏ hơn hoặc bằng $10$ tấn, tức là $m \\le 10$."
+                    },
+                    {
+                        id: 15, type: "mcq",
+                        question: "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?",
+                        options: [
+                            { text: "$x^2-4\\le 0$.", isCorrect: false },
+                            { text: "$0x+5>0$.", isCorrect: false },
+                            { text: "$3x-7<0$.", isCorrect: true },
+                            { text: "$\\frac{1}{x}\\ge 2$.", isCorrect: false }
+                        ],
+                        hint: "Kiểm tra dạng $ax + b < 0$ với $a \\ne 0$.",
+                        explanation: "Bất phương trình $3x - 7 < 0$ có $a = 3 \\ne 0$ nên là bất phương trình bậc nhất một ẩn."
+                    },
+                    {
+                        id: 16, type: "mcq",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=5\\text{ cm}, AC=12\\text{ cm}, BC=13\\text{ cm}$. Khi đó $\\cos B$ bằng:",
+                        options: [
+                            { text: "$\\frac{5}{13}$.", isCorrect: true },
+                            { text: "$\\frac{12}{13}$.", isCorrect: false },
+                            { text: "$\\frac{5}{12}$.", isCorrect: false },
+                            { text: "$\\frac{12}{5}$.", isCorrect: false }
+                        ],
+                        hint: "Cosin góc $B$ bằng cạnh kề $AB$ chia cạnh huyền $BC$.",
+                        explanation: "Trong $\\Delta ABC$ vuông tại $A$, $\\cos B = \\frac{AB}{BC} = \\frac{5}{13}$."
+                    },
+                    {
+                        id: 17, type: "mcq",
+                        question: "Với mọi góc nhọn $\\alpha$, khẳng định nào sau đây đúng?",
+                        options: [
+                            { text: "$\\cos(90^\\circ-\\alpha)=\\sin\\alpha$.", isCorrect: true },
+                            { text: "$\\sin(90^\\circ-\\alpha)=\\tan\\alpha$.", isCorrect: false },
+                            { text: "$\\tan(90^\\circ-\\alpha)=\\cos\\alpha$.", isCorrect: false },
+                            { text: "$\\cot(90^\\circ-\\alpha)=\\sin\\alpha$.", isCorrect: false }
+                        ],
+                        hint: "Cosin của góc này bằng sin của góc phụ với nó.",
+                        explanation: "Vì $(90^\\circ - \\alpha)$ và $\\alpha$ phụ nhau nên $\\cos(90^\\circ - \\alpha) = \\sin\\alpha$."
+                    },
+                    {
+                        id: 18, type: "mcq",
+                        question: "Giá trị của $\\sin 30^\\circ$ bằng:",
+                        options: [
+                            { text: "$\\frac{1}{2}$.", isCorrect: true },
+                            { text: "$\\frac{\\sqrt{2}}{2}$.", isCorrect: false },
+                            { text: "$\\frac{\\sqrt{3}}{2}$.", isCorrect: false },
+                            { text: "$1$.", isCorrect: false }
+                        ],
+                        hint: "Giá trị lượng giác góc đặc biệt $30^\\circ$.",
+                        explanation: "Ta có $\\sin 30^\\circ = \\frac{1}{2}$."
+                    },
+                    {
+                        id: 19, type: "mcq",
+                        question: "Trong một đường tròn bán kính $6\\text{ cm}$, dây cung có độ dài lớn nhất bằng:",
+                        options: [
+                            { text: "$6\\text{ cm}$.", isCorrect: false },
+                            { text: "$12\\text{ cm}$.", isCorrect: true },
+                            { text: "$3\\text{ cm}$.", isCorrect: false },
+                            { text: "$6\\pi\\text{ cm}$.", isCorrect: false }
+                        ],
+                        hint: "Dây cung lớn nhất là đường kính $d = 2R$.",
+                        explanation: "Đường kính của đường tròn bán kính $6\\text{ cm}$ là $2 \\cdot 6 = 12\\text{ cm}$."
+                    },
+                    {
+                        id: 20, type: "mcq",
+                        question: "Cho hai đường tròn $(O; 7\\text{ cm})$ và $(O'; 3\\text{ cm})$ với $OO'=4\\text{ cm}$. Vị trí tương đối của hai đường tròn đã cho là:",
+                        options: [
+                            { text: "Cắt nhau.", isCorrect: false },
+                            { text: "Tiếp xúc ngoài.", isCorrect: false },
+                            { text: "Tiếp xúc trong.", isCorrect: true },
+                            { text: "Ngoài nhau.", isCorrect: false }
+                        ],
+                        hint: "So sánh $OO'$ với $R - r$.",
+                        explanation: "Ta có $OO' = 4\\text{ cm} = 7 - 3 = R - r$ nên hai đường tròn tiếp xúc trong."
+                    },
+                    {
+                        id: 21, type: "tf",
+                        question: "Cho hai số thực $a, b$ thoả mãn $a>b$ và xét bất phương trình $4x-3>2x+5$.",
+                        statements: [
+                            { label: "a)", text: "$a-2026 > b-2026$.", answer: true },
+                            { label: "b)", text: "$-3a > -3b$.", answer: false },
+                            { label: "c)", text: "Nghiệm của bất phương trình $4x-3>2x+5$ là $x>4$.", answer: true },
+                            { label: "d)", text: "Số nguyên nhỏ nhất thoả mãn đồng thời cả hai bất phương trình $4x-3>2x+5$ và $10-x\\ge 3$ là $x=5$.", answer: true }
+                        ],
+                        hint: "Giải hệ điều kiện $4x - 3 > 2x + 5$ và $10 - x \\ge 3$ để tìm khoảng giá trị của $x$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Trừ cùng số $2026$ vào hai vế của $a > b$ giữ nguyên chiều.</li><li><b>Ý b) Sai:</b> Nhân với $-3 < 0$ phải đổi chiều thành $-3a < -3b$.</li><li><b>Ý c) Đúng:</b> $4x - 3 > 2x + 5 \\Leftrightarrow 2x > 8 \\Leftrightarrow x > 4$.</li><li><b>Ý d) Đúng:</b> BPT $10 - x \\ge 3 \\Leftrightarrow x \\le 7$. Kết hợp $4 < x \\le 7$, số nguyên nhỏ nhất là $x = 5$.</li></ul>"
+                    },
+                    {
+                        id: 22, type: "tf",
+                        question: "Cho tam giác $MNP$ vuông tại $M$ có $MN=9\\text{ cm}, MP=12\\text{ cm}$.",
+                        statements: [
+                            { label: "a)", text: "Độ dài cạnh huyền $NP$ bằng $15\\text{ cm}$.", answer: true },
+                            { label: "b)", text: "$\\sin P = \\frac{3}{5}$.", answer: true },
+                            { label: "c)", text: "$\\cot N = \\frac{4}{3}$.", answer: false },
+                            { label: "d)", text: "Kẻ đường cao $MH$ của tam giác $MNP$. Độ dài đoạn thẳng $MH$ bằng $7,2\\text{ cm}$.", answer: true }
+                        ],
+                        hint: "Nhớ $\\cot N = \\frac{\\text{cạnh kề}}{\\text{cạnh đối}} = \\frac{MN}{MP}$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> $NP = \\sqrt{9^2 + 12^2} = 15\\text{ cm}$.</li><li><b>Ý b) Đúng:</b> $\\sin P = \\frac{MN}{NP} = \\frac{9}{15} = \\frac{3}{5}$.</li><li><b>Ý c) Sai:</b> $\\cot N = \\frac{MN}{MP} = \\frac{9}{12} = \\frac{3}{4}$.</li><li><b>Ý d) Đúng:</b> $MH = \\frac{MN\\cdot MP}{NP} = \\frac{9\\cdot 12}{15} = 7,2\\text{ cm}$.</li></ul>"
+                    }
+                ]
+            },
+
+            "105": {
+                title: "Mã đề 105",
+                questions: [
+                    {
+                        id: 1, type: "mcq",
+                        question: "Căn bậc hai số học của $49$ là:",
+                        options: [
+                            { text: "$7$.", isCorrect: true },
+                            { text: "$-7$.", isCorrect: false },
+                            { text: "$7$ và $-7$.", isCorrect: false },
+                            { text: "$2401$.", isCorrect: false }
+                        ],
+                        hint: "Căn bậc hai số học của một số dương luôn là số dương.",
+                        explanation: "Vì $7 > 0$ và $7^2 = 49$ nên căn bậc hai số học của $49$ là $7$."
+                    },
+                    {
+                        id: 2, type: "mcq",
+                        question: "Giá trị của $\\sqrt[3]{125}$ bằng:",
+                        options: [
+                            { text: "$25$.", isCorrect: false },
+                            { text: "$5$.", isCorrect: true },
+                            { text: "$-5$.", isCorrect: false },
+                            { text: "$15$.", isCorrect: false }
+                        ],
+                        hint: "Ta có $5^3 = 125$.",
+                        explanation: "Vì $5^3 = 125$ nên $\\sqrt[3]{125} = 5$."
+                    },
+                    {
+                        id: 3, type: "mcq",
+                        question: "Rút gọn biểu thức $B = \\sqrt{(4-\\sqrt{17})^2} + 4$ ta được kết quả là:",
+                        options: [
+                            { text: "$8-\\sqrt{17}$.", isCorrect: false },
+                            { text: "$\\sqrt{17}$.", isCorrect: true },
+                            { text: "$-\\sqrt{17}$.", isCorrect: false },
+                            { text: "$\\sqrt{17}-8$.", isCorrect: false }
+                        ],
+                        hint: "So sánh $4 = \\sqrt{16}$ với $\\sqrt{17}$.",
+                        explanation: "Ta có $B = |4 - \\sqrt{17}| + 4 = (\\sqrt{17} - 4) + 4 = \\sqrt{17}$ (vì $4 = \\sqrt{16} < \\sqrt{17}$)."
+                    },
+                    {
+                        id: 4, type: "mcq",
+                        question: "Sắp xếp các số $\\sqrt{42};\\; 3\\sqrt{3};\\; \\sqrt{30}$ theo thứ tự giảm dần ta được:",
+                        options: [
+                            { text: "$\\sqrt{42};\\; \\sqrt{30};\\; 3\\sqrt{3}$.", isCorrect: true },
+                            { text: "$3\\sqrt{3};\\; \\sqrt{30};\\; \\sqrt{42}$.", isCorrect: false },
+                            { text: "$\\sqrt{30};\\; \\sqrt{42};\\; 3\\sqrt{3}$.", isCorrect: false },
+                            { text: "$\\sqrt{42};\\; 3\\sqrt{3};\\; \\sqrt{30}$.", isCorrect: false }
+                        ],
+                        hint: "Viết $3\\sqrt{3} = \\sqrt{27}$ rồi so sánh từ lớn đến bé.",
+                        explanation: "Vì $3\\sqrt{3} = \\sqrt{27}$ và $\\sqrt{42} > \\sqrt{30} > \\sqrt{27}$ nên thứ tự giảm dần là $\\sqrt{42};\\; \\sqrt{30};\\; 3\\sqrt{3}$."
+                    },
+                    {
+                        id: 5, type: "mcq",
+                        question: "Điều kiện xác định của căn thức $\\sqrt{5-2x}$ là:",
+                        options: [
+                            { text: "$x\\ge \\frac{5}{2}$.", isCorrect: false },
+                            { text: "$x\\le \\frac{5}{2}$.", isCorrect: true },
+                            { text: "$x<\\frac{5}{2}$.", isCorrect: false },
+                            { text: "$x\\ne \\frac{5}{2}$.", isCorrect: false }
+                        ],
+                        hint: "Giải bất phương trình $5 - 2x \\ge 0$.",
+                        explanation: "Căn thức xác định khi $5 - 2x \\ge 0 \\Leftrightarrow -2x \\ge -5 \\Leftrightarrow x \\le \\frac{5}{2}$."
+                    },
+                    {
+                        id: 6, type: "mcq",
+                        question: "Giá trị của biểu thức $\\sqrt[3]{7x+6}$ tại $x=3$ là:",
+                        options: [
+                            { text: "$3$.", isCorrect: true },
+                            { text: "$-3$.", isCorrect: false },
+                            { text: "$9$.", isCorrect: false },
+                            { text: "$27$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = 3$ vào biểu thức dưới căn bậc ba.",
+                        explanation: "Tại $x = 3$, ta có $\\sqrt[3]{7\\cdot 3 + 6} = \\sqrt[3]{27} = 3$."
+                    },
+                    {
+                        id: 7, type: "mcq",
+                        question: "Với $a\\ge 0$, biểu thức $\\sqrt{25a^2}$ bằng:",
+                        options: [
+                            { text: "$5a$.", isCorrect: true },
+                            { text: "$-5a$.", isCorrect: false },
+                            { text: "$25a$.", isCorrect: false },
+                            { text: "$5a^2$.", isCorrect: false }
+                        ],
+                        hint: "Vì $a \\ge 0$ nên $5a \\ge 0$, do đó $|5a| = 5a$.",
+                        explanation: "Ta có $\\sqrt{25a^2} = |5a| = 5a$ (do $a \\ge 0$)."
+                    },
+                    {
+                        id: 8, type: "mcq",
+                        question: "Hệ phương trình nào sau đây là hệ hai phương trình bậc nhất hai ẩn?",
+                        options: [
+                            { text: "$\\begin{cases} x^2+y=2 \\\\ x-y=1 \\end{cases}$.", isCorrect: false },
+                            { text: "$\\begin{cases} 2x-y=3 \\\\ x+4y=5 \\end{cases}$.", isCorrect: true },
+                            { text: "$\\begin{cases} 0x+0y=1 \\\\ x+y=2 \\end{cases}$.", isCorrect: false },
+                            { text: "$\\begin{cases} \\frac{1}{x}+y=1 \\\\ x-y=0 \\end{cases}$.", isCorrect: false }
+                        ],
+                        hint: "Cả hai phương trình trong hệ đều phải là phương trình bậc nhất hai ẩn.",
+                        explanation: "Hệ $\\begin{cases} 2x-y=3 \\\\ x+4y=5 \\end{cases}$ gồm hai phương trình bậc nhất hai ẩn nên là hệ hai phương trình bậc nhất hai ẩn."
+                    },
+                    {
+                        id: 9, type: "mcq",
+                        question: "Cặp số $(x;y)$ nào sau đây là nghiệm của phương trình $3x+2y=7$?",
+                        options: [
+                            { text: "$(1;2)$.", isCorrect: true },
+                            { text: "$(2;1)$.", isCorrect: false },
+                            { text: "$(-1;2)$.", isCorrect: false },
+                            { text: "$(3;1)$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = 1, y = 2$ vào vế trái phương trình.",
+                        explanation: "Thay $x = 1, y = 2$ vào vế trái: $3\\cdot 1 + 2\\cdot 2 = 3 + 4 = 7$ (đúng)."
+                    },
+                    {
+                        id: 10, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} x+2y=5 \\\\ x-y=2 \\end{cases}$ có nghiệm duy nhất là:",
+                        options: [
+                            { text: "$(1;3)$.", isCorrect: false },
+                            { text: "$(3;1)$.", isCorrect: true },
+                            { text: "$(2;1)$.", isCorrect: false },
+                            { text: "$(3;-1)$.", isCorrect: false }
+                        ],
+                        hint: "Trừ từng vế hai phương trình để tìm $y$.",
+                        explanation: "Trừ từng vế phương trình trên cho phương trình dưới: $3y = 3 \\Leftrightarrow y = 1$. Thay $y = 1$ vào $x - y = 2 \\Rightarrow x = 3$. Nghiệm là $(3;1)$."
+                    },
+                    {
+                        id: 11, type: "mcq",
+                        question: "Nghiệm tổng quát của phương trình $4x-y=3$ là:",
+                        options: [
+                            { text: "$(x; 4x+3)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 4x-3)$ với $x\\in\\mathbb{R}$.", isCorrect: true },
+                            { text: "$(x; 3-4x)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(4y+3; y)$ với $y\\in\\mathbb{R}$.", isCorrect: false }
+                        ],
+                        hint: "Chuyển vế rút $y$ theo $x$: $y = 4x - 3$.",
+                        explanation: "Từ $4x - y = 3 \\Leftrightarrow y = 4x - 3$. Nghiệm tổng quát là $(x; 4x-3)$ với $x\\in\\mathbb{R}$."
+                    },
+                    {
+                        id: 12, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} 3x-y=2 \\\\ 6x-2y=5 \\end{cases}$ có số nghiệm là:",
+                        options: [
+                            { text: "Vô nghiệm.", isCorrect: true },
+                            { text: "Một nghiệm duy nhất.", isCorrect: false },
+                            { text: "Hai nghiệm.", isCorrect: false },
+                            { text: "Vô số nghiệm.", isCorrect: false }
+                        ],
+                        hint: "So sánh tỉ số các hệ số $\\frac{3}{6} = \\frac{-1}{-2} \\ne \\frac{2}{5}$.",
+                        explanation: "Nhân phương trình đầu với $2$ được $6x - 2y = 4 \\ne 5$. Hệ phương trình vô nghiệm."
+                    },
+                    {
+                        id: 13, type: "mcq",
+                        question: "Giá trị của $a$ và $b$ để đường thẳng $y=ax+b$ đi qua hai điểm $M(2;1)$ và $N(-1;-5)$ là:",
+                        options: [
+                            { text: "$a=2; b=3$.", isCorrect: false },
+                            { text: "$a=2; b=-3$.", isCorrect: true },
+                            { text: "$a=-2; b=5$.", isCorrect: false },
+                            { text: "$a=1; b=-1$.", isCorrect: false }
+                        ],
+                        hint: "Thay tọa độ $M$ và $N$ vào $y = ax + b$ để tìm $a, b$.",
+                        explanation: "Ta có hệ: $\\begin{cases} 2a + b = 1 \\\\ -a + b = -5 \\end{cases}$. Trừ từng vế: $3a = 6 \\Leftrightarrow a = 2$, suy ra $b = 1 - 2\\cdot 2 = -3$."
+                    },
+                    {
+                        id: 14, type: "mcq",
+                        question: "Theo quy định, công dân phải đủ từ $18$ tuổi trở lên mới được thi giấy phép lái xe hạng A1. Nếu gọi $t$ (tuổi) là số tuổi của người đủ điều kiện dự thi thì bất đẳng thức nào sau đây đúng?",
+                        options: [
+                            { text: "$t>18$.", isCorrect: false },
+                            { text: "$t\\le 18$.", isCorrect: false },
+                            { text: "$t\\ge 18$.", isCorrect: true },
+                            { text: "$t<18$.", isCorrect: false }
+                        ],
+                        hint: "'Đủ từ $18$ tuổi trở lên' nghĩa là lớn hơn hoặc bằng $18$.",
+                        explanation: "Người đủ điều kiện dự thi phải có số tuổi $t \\ge 18$."
+                    },
+                    {
+                        id: 15, type: "mcq",
+                        question: "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?",
+                        options: [
+                            { text: "$-5x+2>0$.", isCorrect: true },
+                            { text: "$x^2+1\\ge 0$.", isCorrect: false },
+                            { text: "$0x-4<0$.", isCorrect: false },
+                            { text: "$\\frac{3}{x}\\le 8$.", isCorrect: false }
+                        ],
+                        hint: "Kiểm tra dạng $ax + b > 0$ với $a \\ne 0$.",
+                        explanation: "Bất phương trình $-5x + 2 > 0$ có $a = -5 \\ne 0$ nên là bất phương trình bậc nhất một ẩn."
+                    },
+                    {
+                        id: 16, type: "mcq",
+                        question: "Cho tam giác $DEF$ vuông tại $D$ có $DE=6\\text{ cm}, DF=8\\text{ cm}, EF=10\\text{ cm}$. Khi đó $\\tan E$ bằng:",
+                        options: [
+                            { text: "$\\frac{3}{5}$.", isCorrect: false },
+                            { text: "$\\frac{4}{5}$.", isCorrect: false },
+                            { text: "$\\frac{4}{3}$.", isCorrect: true },
+                            { text: "$\\frac{3}{4}$.", isCorrect: false }
+                        ],
+                        hint: "Tang góc $E$ bằng cạnh đối $DF$ chia cạnh kề $DE$.",
+                        explanation: "Trong $\\Delta DEF$ vuông tại $D$, $\\tan E = \\frac{DF}{DE} = \\frac{8}{6} = \\frac{4}{3}$."
+                    },
+                    {
+                        id: 17, type: "mcq",
+                        question: "Khẳng định nào sau đây đúng?",
+                        options: [
+                            { text: "$\\sin 35^\\circ=\\cos 35^\\circ$.", isCorrect: false },
+                            { text: "$\\sin 35^\\circ=\\cos 55^\\circ$.", isCorrect: true },
+                            { text: "$\\tan 35^\\circ=\\cot 35^\\circ$.", isCorrect: false },
+                            { text: "$\\cos 35^\\circ=\\tan 55^\\circ$.", isCorrect: false }
+                        ],
+                        hint: "Tổng hai góc $35^\\circ + 55^\\circ = 90^\\circ$ (hai góc phụ nhau).",
+                        explanation: "Vì $35^\\circ + 55^\\circ = 90^\\circ$ nên $\\sin 35^\\circ = \\cos 55^\\circ$."
+                    },
+                    {
+                        id: 18, type: "mcq",
+                        question: "Giá trị của $\\cos 60^\\circ$ bằng:",
+                        options: [
+                            { text: "$\\frac{1}{2}$.", isCorrect: true },
+                            { text: "$\\frac{\\sqrt{2}}{2}$.", isCorrect: false },
+                            { text: "$\\frac{\\sqrt{3}}{2}$.", isCorrect: false },
+                            { text: "$\\frac{\\sqrt{3}}{3}$.", isCorrect: false }
+                        ],
+                        hint: "Giá trị lượng giác góc $60^\\circ$.",
+                        explanation: "Ta có $\\cos 60^\\circ = \\frac{1}{2}$."
+                    },
+                    {
+                        id: 19, type: "mcq",
+                        question: "Cho đường tròn $(O; 5\\text{ cm})$. Độ dài một dây cung $AB$ bất kì của $(O)$ không thể bằng:",
+                        options: [
+                            { text: "$6\\text{ cm}$.", isCorrect: false },
+                            { text: "$8\\text{ cm}$.", isCorrect: false },
+                            { text: "$10\\text{ cm}$.", isCorrect: false },
+                            { text: "$12\\text{ cm}$.", isCorrect: true }
+                        ],
+                        hint: "Độ dài mọi dây cung của đường tròn bán kính $R$ luôn nhỏ hơn hoặc bằng đường kính $2R$.",
+                        explanation: "Đường kính của $(O; 5\\text{ cm})$ là $2R = 10\\text{ cm}$. Mọi dây cung đều có độ dài $\\le 10\\text{ cm}$ nên không thể bằng $12\\text{ cm}$."
+                    },
+                    {
+                        id: 20, type: "mcq",
+                        question: "Cho hai đường tròn $(O; 6\\text{ cm})$ và $(O'; 4\\text{ cm})$ với $OO'=7\\text{ cm}$. Vị trí tương đối của hai đường tròn đã cho là:",
+                        options: [
+                            { text: "Cắt nhau.", isCorrect: true },
+                            { text: "Tiếp xúc ngoài.", isCorrect: false },
+                            { text: "Tiếp xúc trong.", isCorrect: false },
+                            { text: "Ngoài nhau.", isCorrect: false }
+                        ],
+                        hint: "So sánh $OO' = 7$ với $R - r = 2$ và $R + r = 10$.",
+                        explanation: "Vì $R - r < OO' < R + r$ ($2 < 7 < 10$) nên hai đường tròn cắt nhau."
+                    },
+                    {
+                        id: 21, type: "tf",
+                        question: "Cho hai số thực $m, n$ thoả mãn $m < n$ và xét bất phương trình $-2x+7\\ge 1$.",
+                        statements: [
+                            { label: "a)", text: "$m+10 < n+10$.", answer: true },
+                            { label: "b)", text: "$5m > 5n$.", answer: false },
+                            { label: "c)", text: "Nghiệm của bất phương trình $-2x+7\\ge 1$ là $x\\le 3$.", answer: true },
+                            { label: "d)", text: "Có đúng $3$ số nguyên dương là nghiệm của bất phương trình $-2x+7\\ge 1$.", answer: true }
+                        ],
+                        hint: "Giải BPT $-2x + 7 \\ge 1$ bằng cách chuyển $7$ sang vế phải và chia cho $-2$ (nhớ đổi chiều).",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Cộng $10$ vào hai vế của $m < n$ giữ nguyên chiều.</li><li><b>Ý b) Sai:</b> Nhân hai vế với $5 > 0$ phải giữ nguyên chiều ($5m < 5n$).</li><li><b>Ý c) Đúng:</b> $-2x + 7 \\ge 1 \\Leftrightarrow -2x \\ge -6 \\Leftrightarrow x \\le 3$.</li><li><b>Ý d) Đúng:</b> Các nghiệm nguyên dương thỏa mãn $x \\le 3$ là $1, 2, 3$ (có đúng $3$ số).</li></ul>"
+                    },
+                    {
+                        id: 22, type: "tf",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $\\widehat{B}=30^\\circ$ và $BC=12\\text{ cm}$.",
+                        statements: [
+                            { label: "a)", text: "$\\widehat{C}=60^\\circ$.", answer: true },
+                            { label: "b)", text: "Độ dài cạnh $AC$ bằng $6\\text{ cm}$.", answer: true },
+                            { label: "c)", text: "Độ dài cạnh $AB$ bằng $6\\sqrt{2}\\text{ cm}$.", answer: false },
+                            { label: "d)", text: "Kẻ đường cao $AH$ của tam giác $ABC$. Độ dài đoạn thẳng $AH$ bằng $3\\sqrt{3}\\text{ cm}$.", answer: true }
+                        ],
+                        hint: "Sử dụng tỉ số lượng giác của góc $30^\\circ$ trong tam giác vuông $ABC$ và tam giác vuông $AHC$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> $\\widehat{C} = 90^\\circ - \\widehat{B} = 90^\\circ - 30^\\circ = 60^\\circ$.</li><li><b>Ý b) Đúng:</b> $AC = BC\\cdot \\sin 30^\\circ = 12 \\cdot \\frac{1}{2} = 6\\text{ cm}$.</li><li><b>Ý c) Sai:</b> $AB = BC\\cdot \\cos 30^\\circ = 12 \\cdot \\frac{\\sqrt{3}}{2} = 6\\sqrt{3}\\text{ cm}$.</li><li><b>Ý d) Đúng:</b> Trong $\\Delta AHC$ vuông tại $H$, $AH = AC\\cdot \\sin 60^\\circ = 6 \\cdot \\frac{\\sqrt{3}}{2} = 3\\sqrt{3}\\text{ cm}$.</li></ul>"
+                    }
+                ]
+            },
+
+            "106": {
+                title: "Mã đề 106",
+                questions: [
+                    {
+                        id: 1, type: "mcq",
+                        question: "Căn bậc hai của $121$ là:",
+                        options: [
+                            { text: "$11$.", isCorrect: false },
+                            { text: "$-11$.", isCorrect: false },
+                            { text: "$11$ và $-11$.", isCorrect: true },
+                            { text: "$22$.", isCorrect: false }
+                        ],
+                        hint: "Ta có $11^2 = 121$ và $(-11)^2 = 121$.",
+                        explanation: "Số $121$ có hai căn bậc hai là $11$ và $-11$."
+                    },
+                    {
+                        id: 2, type: "mcq",
+                        question: "Giá trị của $\\sqrt[3]{-0,008}$ bằng:",
+                        options: [
+                            { text: "$-0,2$.", isCorrect: true },
+                            { text: "$0,2$.", isCorrect: false },
+                            { text: "$-0,02$.", isCorrect: false },
+                            { text: "$0,02$.", isCorrect: false }
+                        ],
+                        hint: "Kiểm tra $(-0,2)^3$.",
+                        explanation: "Vì $(-0,2)^3 = -0,008$ nên $\\sqrt[3]{-0,008} = -0,2$."
+                    },
+                    {
+                        id: 3, type: "mcq",
+                        question: "Rút gọn biểu thức $C = \\sqrt{(5-\\sqrt{21})^2} + \\sqrt{21}$ ta được kết quả là:",
+                        options: [
+                            { text: "$5$.", isCorrect: true },
+                            { text: "$2\\sqrt{21}-5$.", isCorrect: false },
+                            { text: "$5-2\\sqrt{21}$.", isCorrect: false },
+                            { text: "$-5$.", isCorrect: false }
+                        ],
+                        hint: "So sánh $5 = \\sqrt{25}$ với $\\sqrt{21}$ để bỏ dấu giá trị tuyệt đối.",
+                        explanation: "Vì $5 = \\sqrt{25} > \\sqrt{21}$ nên $5 - \\sqrt{21} > 0$. Do đó $C = |5 - \\sqrt{21}| + \\sqrt{21} = 5 - \\sqrt{21} + \\sqrt{21} = 5$."
+                    },
+                    {
+                        id: 4, type: "mcq",
+                        question: "Sắp xếp các số $3\\sqrt{5};\\; 2\\sqrt{11};\\; 4\\sqrt{6}$ theo thứ tự tăng dần ta được:",
+                        options: [
+                            { text: "$2\\sqrt{11};\\; 3\\sqrt{5};\\; 4\\sqrt{6}$.", isCorrect: true },
+                            { text: "$3\\sqrt{5};\\; 2\\sqrt{11};\\; 4\\sqrt{6}$.", isCorrect: false },
+                            { text: "$4\\sqrt{6};\\; 3\\sqrt{5};\\; 2\\sqrt{11}$.", isCorrect: false },
+                            { text: "$2\\sqrt{11};\\; 4\\sqrt{6};\\; 3\\sqrt{5}$.", isCorrect: false }
+                        ],
+                        hint: "Đưa thừa số vào trong dấu căn: $3\\sqrt{5} = \\sqrt{45}$, $2\\sqrt{11} = \\sqrt{44}$, $4\\sqrt{6} = \\sqrt{96}$.",
+                        explanation: "Vì $\\sqrt{44} < \\sqrt{45} < \\sqrt{96}$ nên thứ tự tăng dần là $2\\sqrt{11};\\; 3\\sqrt{5};\\; 4\\sqrt{6}$."
+                    },
+                    {
+                        id: 5, type: "mcq",
+                        question: "Điều kiện xác định của căn thức $\\sqrt{4-2x}$ là:",
+                        options: [
+                            { text: "$x\\ge 2$.", isCorrect: false },
+                            { text: "$x\\le 2$.", isCorrect: true },
+                            { text: "$x<2$.", isCorrect: false },
+                            { text: "$x\\ne 2$.", isCorrect: false }
+                        ],
+                        hint: "Giải bất phương trình $4 - 2x \\ge 0$.",
+                        explanation: "Ta có $4 - 2x \\ge 0 \\Leftrightarrow -2x \\ge -4 \\Leftrightarrow x \\le 2$."
+                    },
+                    {
+                        id: 6, type: "mcq",
+                        question: "Giá trị của biểu thức $\\sqrt[3]{2x-1}$ tại $x=-13$ là:",
+                        options: [
+                            { text: "$3$.", isCorrect: false },
+                            { text: "$-3$.", isCorrect: true },
+                            { text: "$-9$.", isCorrect: false },
+                            { text: "$-27$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = -13$ vào biểu thức $2x - 1$ rồi lấy căn bậc ba.",
+                        explanation: "Tại $x = -13$, ta có $\\sqrt[3]{2\\cdot(-13) - 1} = \\sqrt[3]{-27} = -3$."
+                    },
+                    {
+                        id: 7, type: "mcq",
+                        question: "Với $a<0$, biểu thức $\\sqrt{49a^2}$ bằng:",
+                        options: [
+                            { text: "$7a$.", isCorrect: false },
+                            { text: "$-7a$.", isCorrect: true },
+                            { text: "$49a$.", isCorrect: false },
+                            { text: "$-49a$.", isCorrect: false }
+                        ],
+                        hint: "Viết $\\sqrt{49a^2} = |7a|$ và lưu ý $a < 0$.",
+                        explanation: "Vì $a < 0$ nên $7a < 0 \\Rightarrow \\sqrt{49a^2} = |7a| = -7a$."
+                    },
+                    {
+                        id: 8, type: "mcq",
+                        question: "Phương trình nào sau đây là phương trình bậc nhất hai ẩn?",
+                        options: [
+                            { text: "$3x+0y=6$.", isCorrect: true },
+                            { text: "$0x+0y=1$.", isCorrect: false },
+                            { text: "$x^2+y=4$.", isCorrect: false },
+                            { text: "$xy=2$.", isCorrect: false }
+                        ],
+                        hint: "Chỉ cần $a \\ne 0$ hoặc $b \\ne 0$ (không đồng thời bằng $0$).",
+                        explanation: "Phương trình $3x + 0y = 6$ có $a = 3 \\ne 0, b = 0, c = 6$ nên vẫn là phương trình bậc nhất hai ẩn."
+                    },
+                    {
+                        id: 9, type: "mcq",
+                        question: "Cặp số $(x;y)$ nào sau đây là nghiệm của phương trình $5x-y=8$?",
+                        options: [
+                            { text: "$(1;3)$.", isCorrect: false },
+                            { text: "$(2;2)$.", isCorrect: true },
+                            { text: "$(2;-2)$.", isCorrect: false },
+                            { text: "$(0;8)$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = 2, y = 2$ vào vế trái $5x - y$.",
+                        explanation: "Thay $x = 2, y = 2$ vào phương trình ta được $5\\cdot 2 - 2 = 8$ (đúng)."
+                    },
+                    {
+                        id: 10, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} 3x+y=7 \\\\ x-y=1 \\end{cases}$ có nghiệm duy nhất là:",
+                        options: [
+                            { text: "$(1;2)$.", isCorrect: false },
+                            { text: "$(2;1)$.", isCorrect: true },
+                            { text: "$(2;-1)$.", isCorrect: false },
+                            { text: "$(-2;1)$.", isCorrect: false }
+                        ],
+                        hint: "Cộng từng vế hai phương trình của hệ.",
+                        explanation: "Cộng hai phương trình: $4x = 8 \\Leftrightarrow x = 2$. Thay $x = 2$ vào $x - y = 1 \\Rightarrow y = 1$. Nghiệm là $(2;1)$."
+                    },
+                    {
+                        id: 11, type: "mcq",
+                        question: "Nghiệm tổng quát của phương trình $x+5y=10$ là:",
+                        options: [
+                            { text: "$(5y+10; y)$ với $y\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(10-5y; y)$ với $y\\in\\mathbb{R}$.", isCorrect: true },
+                            { text: "$(x; 10-5x)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 5x+10)$ với $x\\in\\mathbb{R}$.", isCorrect: false }
+                        ],
+                        hint: "Rút $x$ theo $y$ từ $x + 5y = 10$ để tránh phân số.",
+                        explanation: "Từ $x + 5y = 10 \\Leftrightarrow x = 10 - 5y$. Vậy nghiệm tổng quát là $(10-5y; y)$ với $y\\in\\mathbb{R}$."
+                    },
+                    {
+                        id: 12, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} 2x+3y=1 \\\\ 4x+6y=3 \\end{cases}$ có số nghiệm là:",
+                        options: [
+                            { text: "Vô nghiệm.", isCorrect: true },
+                            { text: "Một nghiệm duy nhất.", isCorrect: false },
+                            { text: "Hai nghiệm.", isCorrect: false },
+                            { text: "Vô số nghiệm.", isCorrect: false }
+                        ],
+                        hint: "Nhân hai vế phương trình đầu với $2$ rồi đối chiếu với phương trình hai.",
+                        explanation: "Nhân phương trình đầu với $2$ được $4x + 6y = 2 \\ne 3$. Hệ phương trình vô nghiệm."
+                    },
+                    {
+                        id: 13, type: "mcq",
+                        question: "Giá trị của $a$ và $b$ để đường thẳng $y=ax+b$ đi qua hai điểm $P(0;2)$ và $Q(2;8)$ là:",
+                        options: [
+                            { text: "$a=3; b=2$.", isCorrect: true },
+                            { text: "$a=2; b=3$.", isCorrect: false },
+                            { text: "$a=5; b=2$.", isCorrect: false },
+                            { text: "$a=-3; b=2$.", isCorrect: false }
+                        ],
+                        hint: "Thay $P(0;2)$ vào $y = ax + b$ tìm ngay được $b$, sau đó thay $Q(2;8)$ để tìm $a$.",
+                        explanation: "Đi qua $P(0;2) \\Rightarrow 0\\cdot a + b = 2 \\Leftrightarrow b = 2$. Đi qua $Q(2;8) \\Rightarrow 2a + 2 = 8 \\Leftrightarrow a = 3$."
+                    },
+                    {
+                        id: 14, type: "mcq",
+                        question: "Một loại thực phẩm cần được bảo quản ở nhiệt độ $t\\text{ (}^\\circ\\text{C)}$ không quá $4^\\circ\\text{C}$. Bất đẳng thức nào sau đây biểu diễn đúng điều kiện đó?",
+                        options: [
+                            { text: "$t>4$.", isCorrect: false },
+                            { text: "$t<4$.", isCorrect: false },
+                            { text: "$t\\ge 4$.", isCorrect: false },
+                            { text: "$t\\le 4$.", isCorrect: true }
+                        ],
+                        hint: "'Không quá $4^\\circ\\text{C}$' nghĩa là nhỏ hơn hoặc bằng $4^\\circ\\text{C}$.",
+                        explanation: "Nhiệt độ bảo quản không quá $4^\\circ\\text{C}$ được biểu diễn bởi bất đẳng thức $t \\le 4$."
+                    },
+                    {
+                        id: 15, type: "mcq",
+                        question: "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?",
+                        options: [
+                            { text: "$x^2-9>0$.", isCorrect: false },
+                            { text: "$\\frac{1}{2}x-3\\le 0$.", isCorrect: true },
+                            { text: "$0x+2\\ge 0$.", isCorrect: false },
+                            { text: "$\\frac{3}{x}<5$.", isCorrect: false }
+                        ],
+                        hint: "Kiểm tra dạng $ax + b \\le 0$ với $a \\ne 0$.",
+                        explanation: "Bất phương trình $\\frac{1}{2}x - 3 \\le 0$ có $a = \\frac{1}{2} \\ne 0$ nên là bất phương trình bậc nhất một ẩn."
+                    },
+                    {
+                        id: 16, type: "mcq",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=8\\text{ cm}, AC=15\\text{ cm}, BC=17\\text{ cm}$. Khi đó $\\sin C$ bằng:",
+                        options: [
+                            { text: "$\\frac{8}{17}$.", isCorrect: true },
+                            { text: "$\\frac{15}{17}$.", isCorrect: false },
+                            { text: "$\\frac{8}{15}$.", isCorrect: false },
+                            { text: "$\\frac{15}{8}$.", isCorrect: false }
+                        ],
+                        hint: "Sin góc $C$ bằng cạnh đối $AB$ chia cạnh huyền $BC$.",
+                        explanation: "Trong $\\Delta ABC$ vuông tại $A$, $\\sin C = \\frac{AB}{BC} = \\frac{8}{17}$."
+                    },
+                    {
+                        id: 17, type: "mcq",
+                        question: "Khẳng định nào sau đây đúng?",
+                        options: [
+                            { text: "$\\tan 38^\\circ=\\cot 52^\\circ$.", isCorrect: true },
+                            { text: "$\\tan 38^\\circ=\\sin 52^\\circ$.", isCorrect: false },
+                            { text: "$\\cos 38^\\circ=\\cot 52^\\circ$.", isCorrect: false },
+                            { text: "$\\sin 38^\\circ=\\tan 52^\\circ$.", isCorrect: false }
+                        ],
+                        hint: "Nhận xét $38^\\circ + 52^\\circ = 90^\\circ$.",
+                        explanation: "Vì $38^\\circ + 52^\\circ = 90^\\circ$ (hai góc phụ nhau) nên $\\tan 38^\\circ = \\cot 52^\\circ$."
+                    },
+                    {
+                        id: 18, type: "mcq",
+                        question: "Giá trị của $\\cot 45^\\circ$ bằng:",
+                        options: [
+                            { text: "$\\frac{1}{2}$.", isCorrect: false },
+                            { text: "$\\frac{\\sqrt{3}}{3}$.", isCorrect: false },
+                            { text: "$1$.", isCorrect: true },
+                            { text: "$\\sqrt{3}$.", isCorrect: false }
+                        ],
+                        hint: "Góc $45^\\circ$ có $\\tan 45^\\circ = \\cot 45^\\circ$.",
+                        explanation: "Ta có $\\cot 45^\\circ = 1$."
+                    },
+                    {
+                        id: 19, type: "mcq",
+                        question: "Cho đường tròn $(O; 8\\text{ cm})$. Độ dài một dây cung $MN$ bất kì của $(O)$ không thể bằng:",
+                        options: [
+                            { text: "$10\\text{ cm}$.", isCorrect: false },
+                            { text: "$14\\text{ cm}$.", isCorrect: false },
+                            { text: "$16\\text{ cm}$.", isCorrect: false },
+                            { text: "$17\\text{ cm}$.", isCorrect: true }
+                        ],
+                        hint: "Đường kính của $(O; 8\\text{ cm})$ là $16\\text{ cm}$.",
+                        explanation: "Mọi dây cung của đường tròn $(O; 8\\text{ cm})$ có độ dài không vượt quá đường kính $2R = 16\\text{ cm}$, nên không thể bằng $17\\text{ cm}$."
+                    },
+                    {
+                        id: 20, type: "mcq",
+                        question: "Cho hai đường tròn $(O; 5\\text{ cm})$ và $(O'; 2\\text{ cm})$ với $OO'=9\\text{ cm}$. Vị trí tương đối của hai đường tròn đã cho là:",
+                        options: [
+                            { text: "Cắt nhau.", isCorrect: false },
+                            { text: "Tiếp xúc ngoài.", isCorrect: false },
+                            { text: "Ngoài nhau.", isCorrect: true },
+                            { text: "Đựng nhau.", isCorrect: false }
+                        ],
+                        hint: "So sánh $OO'$ với tổng hai bán kính $R + r$.",
+                        explanation: "Vì $OO' = 9\\text{ cm} > R + r = 5 + 2 = 7\\text{ cm}$ nên hai đường tròn ở ngoài nhau."
+                    },
+                    {
+                        id: 21, type: "tf",
+                        question: "Cho hai số thực $x, y$ thoả mãn $x < y$ và xét bất phương trình $5x-4\\le 3x+6$.",
+                        statements: [
+                            { label: "a)", text: "$x-5 < y-5$.", answer: true },
+                            { label: "b)", text: "$2x+1 < 2y+1$.", answer: true },
+                            { label: "c)", text: "Nghiệm của bất phương trình $5x-4\\le 3x+6$ là $x\\ge 5$.", answer: false },
+                            { label: "d)", text: "Tổng tất cả các nghiệm nguyên dương của bất phương trình $5x-4\\le 3x+6$ bằng $15$.", answer: true }
+                        ],
+                        hint: "Giải BPT $5x - 4 \\le 3x + 6$, tìm các nghiệm nguyên dương rồi tính tổng của chúng.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Trừ $5$ vào hai vế của $x < y$ giữ nguyên chiều.</li><li><b>Ý b) Đúng:</b> Nhân $2 > 0$ rồi cộng $1$ vào hai vế của $x < y$ giữ nguyên chiều.</li><li><b>Ý c) Sai:</b> $5x - 4 \\le 3x + 6 \\Leftrightarrow 2x \\le 10 \\Leftrightarrow x \\le 5$.</li><li><b>Ý d) Đúng:</b> Các nghiệm nguyên dương là $1, 2, 3, 4, 5$. Tổng bằng $1 + 2 + 3 + 4 + 5 = 15$.</li></ul>"
+                    },
+                    {
+                        id: 22, type: "tf",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=9\\text{ cm}$ và $\\widehat{C}=30^\\circ$.",
+                        statements: [
+                            { label: "a)", text: "$\\widehat{B}=60^\\circ$.", answer: true },
+                            { label: "b)", text: "Độ dài cạnh huyền $BC$ bằng $18\\text{ cm}$.", answer: true },
+                            { label: "c)", text: "Độ dài cạnh $AC$ bằng $9\\sqrt{3}\\text{ cm}$.", answer: true },
+                            { label: "d)", text: "Diện tích tam giác $ABC$ bằng $81\\sqrt{3}\\text{ cm}^2$.", answer: false }
+                        ],
+                        hint: "Nhớ công thức diện tích tam giác vuông $S_{ABC} = \\frac{1}{2}AB \\cdot AC$ (đừng quên chia cho $2$!).",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> $\\widehat{B} = 90^\\circ - 30^\\circ = 60^\\circ$.</li><li><b>Ý b) Đúng:</b> $BC = \\frac{AB}{\\sin 30^\\circ} = \\frac{9}{0,5} = 18\\text{ cm}$.</li><li><b>Ý c) Đúng:</b> $AC = AB\\cdot \\cot 30^\\circ = 9\\sqrt{3}\\text{ cm}$.</li><li><b>Ý d) Sai:</b> $S_{ABC} = \\frac{1}{2}\\cdot AB\\cdot AC = \\frac{1}{2}\\cdot 9\\cdot 9\\sqrt{3} = \\frac{81\\sqrt{3}}{2}\\text{ cm}^2$.</li></ul>"
+                    }
+                ]
+            },
+
+            "107": {
+                title: "Mã đề 107",
+                questions: [
+                    {
+                        id: 1, type: "mcq",
+                        question: "Căn bậc hai của $0,81$ là:",
+                        options: [
+                            { text: "$0,9$.", isCorrect: false },
+                            { text: "$-0,9$.", isCorrect: false },
+                            { text: "$0,9$ và $-0,9$.", isCorrect: true },
+                            { text: "$0,09$.", isCorrect: false }
+                        ],
+                        hint: "Ta có $(0,9)^2 = 0,81$ và $(-0,9)^2 = 0,81$.",
+                        explanation: "Số $0,81$ có hai căn bậc hai là $0,9$ và $-0,9$."
+                    },
+                    {
+                        id: 2, type: "mcq",
+                        question: "Giá trị của $\\sqrt[3]{216}$ bằng:",
+                        options: [
+                            { text: "$6$.", isCorrect: true },
+                            { text: "$-6$.", isCorrect: false },
+                            { text: "$36$.", isCorrect: false },
+                            { text: "$16$.", isCorrect: false }
+                        ],
+                        hint: "Tính $6^3 = 6 \\cdot 6 \\cdot 6$.",
+                        explanation: "Vì $6^3 = 216$ nên $\\sqrt[3]{216} = 6$."
+                    },
+                    {
+                        id: 3, type: "mcq",
+                        question: "Rút gọn biểu thức $D = \\sqrt{(6-\\sqrt{35})^2} + \\sqrt{35}$ ta được kết quả là:",
+                        options: [
+                            { text: "$2\\sqrt{35}-6$.", isCorrect: false },
+                            { text: "$6$.", isCorrect: true },
+                            { text: "$-6$.", isCorrect: false },
+                            { text: "$6-2\\sqrt{35}$.", isCorrect: false }
+                        ],
+                        hint: "So sánh $6 = \\sqrt{36}$ với $\\sqrt{35}$.",
+                        explanation: "Vì $6 = \\sqrt{36} > \\sqrt{35}$ nên $6 - \\sqrt{35} > 0$. Do đó $D = |6 - \\sqrt{35}| + \\sqrt{35} = 6 - \\sqrt{35} + \\sqrt{35} = 6$."
+                    },
+                    {
+                        id: 4, type: "mcq",
+                        question: "Sắp xếp các số $5\\sqrt{2};\\; 4\\sqrt{3};\\; 7$ theo thứ tự tăng dần ta được:",
+                        options: [
+                            { text: "$4\\sqrt{3};\\; 7;\\; 5\\sqrt{2}$.", isCorrect: true },
+                            { text: "$7;\\; 4\\sqrt{3};\\; 5\\sqrt{2}$.", isCorrect: false },
+                            { text: "$5\\sqrt{2};\\; 7;\\; 4\\sqrt{3}$.", isCorrect: false },
+                            { text: "$4\\sqrt{3};\\; 5\\sqrt{2};\\; 7$.", isCorrect: false }
+                        ],
+                        hint: "Đưa tất cả các số vào dấu căn: $5\\sqrt{2} = \\sqrt{50}$, $4\\sqrt{3} = \\sqrt{48}$, $7 = \\sqrt{49}$.",
+                        explanation: "Vì $\\sqrt{48} < \\sqrt{49} < \\sqrt{50}$ nên thứ tự tăng dần là $4\\sqrt{3};\\; 7;\\; 5\\sqrt{2}$."
+                    },
+                    {
+                        id: 5, type: "mcq",
+                        question: "Điều kiện xác định của căn thức $\\sqrt{6x+12}$ là:",
+                        options: [
+                            { text: "$x\\ge 2$.", isCorrect: false },
+                            { text: "$x\\le -2$.", isCorrect: false },
+                            { text: "$x\\ge -2$.", isCorrect: true },
+                            { text: "$x\\ne -2$.", isCorrect: false }
+                        ],
+                        hint: "Giải bất phương trình $6x + 12 \\ge 0$.",
+                        explanation: "Căn thức xác định khi $6x + 12 \\ge 0 \\Leftrightarrow 6x \\ge -12 \\Leftrightarrow x \\ge -2$."
+                    },
+                    {
+                        id: 6, type: "mcq",
+                        question: "Giá trị của biểu thức $\\sqrt[3]{3x-7}$ tại $x=5$ là:",
+                        options: [
+                            { text: "$8$.", isCorrect: false },
+                            { text: "$2$.", isCorrect: true },
+                            { text: "$-2$.", isCorrect: false },
+                            { text: "$4$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = 5$ vào biểu thức $3x - 7$ rồi tính căn bậc ba.",
+                        explanation: "Tại $x = 5$, ta có $\\sqrt[3]{3\\cdot 5 - 7} = \\sqrt[3]{15 - 7} = \\sqrt[3]{8} = 2$."
+                    },
+                    {
+                        id: 7, type: "mcq",
+                        question: "Với $a>0$, biểu thức $\\sqrt{36a^2}$ bằng:",
+                        options: [
+                            { text: "$-6a$.", isCorrect: false },
+                            { text: "$6a$.", isCorrect: true },
+                            { text: "$36a$.", isCorrect: false },
+                            { text: "$6a^2$.", isCorrect: false }
+                        ],
+                        hint: "Vì $a > 0$ nên $6a > 0$, do đó $|6a| = 6a$.",
+                        explanation: "Ta có $\\sqrt{36a^2} = |6a| = 6a$ (do $a > 0$)."
+                    },
+                    {
+                        id: 8, type: "mcq",
+                        question: "Hệ phương trình nào sau đây là hệ hai phương trình bậc nhất hai ẩn?",
+                        options: [
+                            { text: "$\\begin{cases} x-2y=4 \\\\ 3x+y=5 \\end{cases}$.", isCorrect: true },
+                            { text: "$\\begin{cases} x^2+y=1 \\\\ x+y=2 \\end{cases}$.", isCorrect: false },
+                            { text: "$\\begin{cases} 0x+0y=3 \\\\ x-y=1 \\end{cases}$.", isCorrect: false },
+                            { text: "$\\begin{cases} x+y=3 \\\\ xy=2 \\end{cases}$.", isCorrect: false }
+                        ],
+                        hint: "Cả hai phương trình đều có dạng bậc nhất $ax + by = c$.",
+                        explanation: "Hệ $\\begin{cases} x-2y=4 \\\\ 3x+y=5 \\end{cases}$ gồm hai phương trình bậc nhất hai ẩn."
+                    },
+                    {
+                        id: 9, type: "mcq",
+                        question: "Cặp số $(x;y)$ nào sau đây là nghiệm của phương trình $4x+y=9$?",
+                        options: [
+                            { text: "$(2;1)$.", isCorrect: true },
+                            { text: "$(1;2)$.", isCorrect: false },
+                            { text: "$(-2;1)$.", isCorrect: false },
+                            { text: "$(2;-1)$.", isCorrect: false }
+                        ],
+                        hint: "Thay $x = 2, y = 1$ vào vế trái $4x + y$.",
+                        explanation: "Thay $x = 2, y = 1$ ta được $4\\cdot 2 + 1 = 9$ (đúng)."
+                    },
+                    {
+                        id: 10, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} x+y=6 \\\\ 2x-y=3 \\end{cases}$ có nghiệm duy nhất là:",
+                        options: [
+                            { text: "$(2;4)$.", isCorrect: false },
+                            { text: "$(3;3)$.", isCorrect: true },
+                            { text: "$(4;2)$.", isCorrect: false },
+                            { text: "$(1;5)$.", isCorrect: false }
+                        ],
+                        hint: "Cộng từng vế hai phương trình để tìm $x$.",
+                        explanation: "Cộng hai phương trình: $3x = 9 \\Leftrightarrow x = 3$. Thay $x = 3$ vào $x + y = 6 \\Rightarrow y = 3$. Nghiệm là $(3;3)$."
+                    },
+                    {
+                        id: 11, type: "mcq",
+                        question: "Nghiệm tổng quát của phương trình $5x-y=4$ là:",
+                        options: [
+                            { text: "$(x; 5x+4)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 4-5x)$ với $x\\in\\mathbb{R}$.", isCorrect: false },
+                            { text: "$(x; 5x-4)$ với $x\\in\\mathbb{R}$.", isCorrect: true },
+                            { text: "$(5y+4; y)$ với $y\\in\\mathbb{R}$.", isCorrect: false }
+                        ],
+                        hint: "Biểu diễn $y$ theo $x$: $y = 5x - 4$.",
+                        explanation: "Từ $5x - y = 4 \\Leftrightarrow y = 5x - 4$. Nghiệm tổng quát là $(x; 5x-4)$ với $x\\in\\mathbb{R}$."
+                    },
+                    {
+                        id: 12, type: "mcq",
+                        question: "Hệ phương trình $\\begin{cases} x-3y=2 \\\\ -2x+6y=-4 \\end{cases}$ có số nghiệm là:",
+                        options: [
+                            { text: "Vô nghiệm.", isCorrect: false },
+                            { text: "Một nghiệm duy nhất.", isCorrect: false },
+                            { text: "Hai nghiệm.", isCorrect: false },
+                            { text: "Vô số nghiệm.", isCorrect: true }
+                        ],
+                        hint: "Nhân hai vế phương trình đầu với $-2$ rồi so sánh với phương trình sau.",
+                        explanation: "Nhân phương trình đầu với $-2$ được $-2x + 6y = -4$, trùng với phương trình thứ hai nên hệ có vô số nghiệm."
+                    },
+                    {
+                        id: 13, type: "mcq",
+                        question: "Giá trị của $a$ và $b$ để đường thẳng $y=ax+b$ đi qua hai điểm $E(-1;0)$ và $F(2;6)$ là:",
+                        options: [
+                            { text: "$a=2; b=2$.", isCorrect: true },
+                            { text: "$a=2; b=-2$.", isCorrect: false },
+                            { text: "$a=3; b=3$.", isCorrect: false },
+                            { text: "$a=-2; b=2$.", isCorrect: false }
+                        ],
+                        hint: "Thay tọa độ $E(-1;0)$ và $F(2;6)$ vào $y = ax + b$.",
+                        explanation: "Ta có hệ: $\\begin{cases} -a + b = 0 \\\\ 2a + b = 6 \\end{cases}$. Từ phương trình đầu có $b = a$, thay vào phương trình sau được $3a = 6 \\Leftrightarrow a = 2 \\Rightarrow b = 2$."
+                    },
+                    {
+                        id: 14, type: "mcq",
+                        question: "Để mở một sổ tiết kiệm ưu đãi, khách hàng cần gửi số tiền $x$ (triệu đồng) ít nhất là $50$ triệu đồng. Bất đẳng thức nào sau đây biểu diễn đúng điều kiện đó?",
+                        options: [
+                            { text: "$x>50$.", isCorrect: false },
+                            { text: "$x<50$.", isCorrect: false },
+                            { text: "$x\\le 50$.", isCorrect: false },
+                            { text: "$x\\ge 50$.", isCorrect: true }
+                        ],
+                        hint: "'Ít nhất là $50$ triệu đồng' nghĩa là lớn hơn hoặc bằng $50$.",
+                        explanation: "Số tiền gửi $x$ ít nhất $50$ triệu đồng được biểu diễn bởi bất đẳng thức $x \\ge 50$."
+                    },
+                    {
+                        id: 15, type: "mcq",
+                        question: "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?",
+                        options: [
+                            { text: "$x^2-2x>0$.", isCorrect: false },
+                            { text: "$7x+14<0$.", isCorrect: true },
+                            { text: "$0x-9\\le 0$.", isCorrect: false },
+                            { text: "$\\frac{5}{x}\\ge 1$.", isCorrect: false }
+                        ],
+                        hint: "Kiểm tra dạng $ax + b < 0$ với $a \\ne 0$.",
+                        explanation: "Bất phương trình $7x + 14 < 0$ có $a = 7 \\ne 0$ nên là bất phương trình bậc nhất một ẩn."
+                    },
+                    {
+                        id: 16, type: "mcq",
+                        question: "Cho tam giác $MNP$ vuông tại $M$ có $MN=5\\text{ cm}, MP=12\\text{ cm}, NP=13\\text{ cm}$. Khi đó $\\sin P$ bằng:",
+                        options: [
+                            { text: "$\\frac{5}{13}$.", isCorrect: true },
+                            { text: "$\\frac{12}{13}$.", isCorrect: false },
+                            { text: "$\\frac{5}{12}$.", isCorrect: false },
+                            { text: "$\\frac{12}{5}$.", isCorrect: false }
+                        ],
+                        hint: "Sin góc $P$ bằng cạnh đối $MN$ chia cạnh huyền $NP$.",
+                        explanation: "Trong $\\Delta MNP$ vuông tại $M$, $\\sin P = \\frac{MN}{NP} = \\frac{5}{13}$."
+                    },
+                    {
+                        id: 17, type: "mcq",
+                        question: "Khẳng định nào sau đây đúng?",
+                        options: [
+                            { text: "$\\cot 25^\\circ=\\tan 65^\\circ$.", isCorrect: true },
+                            { text: "$\\cot 25^\\circ=\\sin 65^\\circ$.", isCorrect: false },
+                            { text: "$\\sin 25^\\circ=\\tan 65^\\circ$.", isCorrect: false },
+                            { text: "$\\cos 25^\\circ=\\cot 65^\\circ$.", isCorrect: false }
+                        ],
+                        hint: "Tổng $25^\\circ + 65^\\circ = 90^\\circ$ (hai góc phụ nhau).",
+                        explanation: "Vì $25^\\circ + 65^\\circ = 90^\\circ$ nên $\\cot 25^\\circ = \\tan 65^\\circ$."
+                    },
+                    {
+                        id: 18, type: "mcq",
+                        question: "Giá trị của $\\tan 60^\\circ$ bằng:",
+                        options: [
+                            { text: "$\\frac{\\sqrt{3}}{3}$.", isCorrect: false },
+                            { text: "$1$.", isCorrect: false },
+                            { text: "$\\sqrt{3}$.", isCorrect: true },
+                            { text: "$\\frac{1}{2}$.", isCorrect: false }
+                        ],
+                        hint: "Giá trị lượng giác của góc đặc biệt $60^\\circ$.",
+                        explanation: "Ta có $\\tan 60^\\circ = \\sqrt{3}$."
+                    },
+                    {
+                        id: 19, type: "mcq",
+                        question: "Một đường tròn có bán kính $R=3,5\\text{ cm}$ thì đường kính của đường tròn đó bằng:",
+                        options: [
+                            { text: "$3,5\\text{ cm}$.", isCorrect: false },
+                            { text: "$7\\text{ cm}$.", isCorrect: true },
+                            { text: "$1,75\\text{ cm}$.", isCorrect: false },
+                            { text: "$7\\pi\\text{ cm}$.", isCorrect: false }
+                        ],
+                        hint: "Đường kính $d = 2R$.",
+                        explanation: "Đường kính của đường tròn bằng $2 \\cdot 3,5 = 7\\text{ cm}$."
+                    },
+                    {
+                        id: 20, type: "mcq",
+                        question: "Cho hai đường tròn $(O; 8\\text{ cm})$ và $(O'; 5\\text{ cm})$ với $OO'=2\\text{ cm}$. Vị trí tương đối của hai đường tròn đã cho là:",
+                        options: [
+                            { text: "Cắt nhau.", isCorrect: false },
+                            { text: "Tiếp xúc trong.", isCorrect: false },
+                            { text: "Ngoài nhau.", isCorrect: false },
+                            { text: "$(O)$ đựng $(O')$.", isCorrect: true }
+                        ],
+                        hint: "So sánh $OO'$ với hiệu hai bán kính $R - r = 8 - 5 = 3\\text{ cm}$.",
+                        explanation: "Vì $OO' = 2\\text{ cm} < R - r = 3\\text{ cm}$ nên đường tròn $(O)$ đựng đường tròn $(O')$."
+                    },
+                    {
+                        id: 21, type: "tf",
+                        question: "Cho hai số thực $a, b$ thoả mãn $a>b$ và xét bất phương trình $-3x+2<11$.",
+                        statements: [
+                            { label: "a)", text: "$a+1 > b+1$.", answer: true },
+                            { label: "b)", text: "$-4a+5 < -4b+5$.", answer: true },
+                            { label: "c)", text: "Nghiệm của bất phương trình $-3x+2<11$ là $x<-3$.", answer: false },
+                            { label: "d)", text: "Giá trị $x=-2$ là nghiệm chung của cả hai bất phương trình $-3x+2<11$ và $2x+5\\ge 1$.", answer: true }
+                        ],
+                        hint: "Chú ý khi chia $-3x < 9$ cho $-3 < 0$ phải đổi chiều bất đẳng thức thành $x > -3$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> Cộng $1$ vào hai vế của $a > b$ giữ nguyên chiều.</li><li><b>Ý b) Đúng:</b> Nhân $a > b$ với $-4 < 0$ được $-4a < -4b$, cộng thêm $5$ được $-4a + 5 < -4b + 5$.</li><li><b>Ý c) Sai:</b> $-3x + 2 < 11 \\Leftrightarrow -3x < 9 \\Leftrightarrow x > -3$.</li><li><b>Ý d) Đúng:</b> Thay $x = -2$ vào hai BPT ta được $8 < 11$ (đúng) và $1 \\ge 1$ (đúng).</li></ul>"
+                    },
+                    {
+                        id: 22, type: "tf",
+                        question: "Cho tam giác $ABC$ vuông tại $A$ có $AB=12\\text{ cm}, AC=16\\text{ cm}$.",
+                        statements: [
+                            { label: "a)", text: "Độ dài cạnh huyền $BC$ bằng $20\\text{ cm}$.", answer: true },
+                            { label: "b)", text: "$\\cos B = 0,6$.", answer: true },
+                            { label: "c)", text: "$\\tan C = \\frac{4}{3}$.", answer: false },
+                            { label: "d)", text: "Kẻ đường cao $AH$ của tam giác $ABC$. Độ dài đoạn thẳng $CH$ bằng $12,8\\text{ cm}$.", answer: true }
+                        ],
+                        hint: "Bộ ba Pythagore $(12, 16, 20)$. Dùng $CH = AC \\cdot \\cos C$ để tính $CH$.",
+                        explanation: "<ul class='list-disc pl-5 space-y-1'><li><b>Ý a) Đúng:</b> $BC = \\sqrt{12^2 + 16^2} = \\sqrt{400} = 20\\text{ cm}$.</li><li><b>Ý b) Đúng:</b> $\\cos B = \\frac{AB}{BC} = \\frac{12}{20} = 0,6$.</li><li><b>Ý c) Sai:</b> $\\tan C = \\frac{AB}{AC} = \\frac{12}{16} = \\frac{3}{4}$.</li><li><b>Ý d) Đúng:</b> $CH = AC\\cdot \\cos C = 16 \\cdot \\frac{16}{20} = 16 \\cdot 0,8 = 12,8\\text{ cm}$.</li></ul>"
+                    }
+                ]
+            }
+        };
+
+        // TRẠNG THÁI ỨNG DỤNG
+        let state = {
+            currentExamId: "101",
+            filter: "all", // "all" | "mcq" | "tf"
+            currentIndex: 0, // Index trong danh sách câu hỏi đã lọc
+            // Lưu trữ trạng thái làm bài của từng mã đề:
+            // examProgress[examId][questionId] = {
+            //   shuffledOptions: [...],
+            //   wrongOptions: [idx1, ...],
+            //   solved: boolean,
+            //   firstTryCorrect: boolean,
+            //   hintVisible: boolean,
+            //   // Dành cho câu Đúng/Sai:
+            //   tfSelections: [true/false/null, ...],
+            //   tfWrongIndices: [0, 2, ...],
+            //   tfMessage: string
+            // }
+            examProgress: {},
+            isSummaryView: false
+        };
+
+        const OPTION_LABELS = ["A", "B", "C", "D"];
+
+        // Hàm xáo trộn mảng Fisher-Yates
+        function shuffleArray(array) {
+            const arr = array.map(item => ({ ...item }));
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Khởi tạo hoặc reset dữ liệu làm bài cho 1 mã đề
+        function initExamProgress(examId, forceReset = false) {
+            if (!state.examProgress[examId] || forceReset) {
+                const questions = EXAM_DATA[examId].questions;
+                const progressMap = {};
+                questions.forEach(q => {
+                    if (q.type === "mcq") {
+                        progressMap[q.id] = {
+                            shuffledOptions: shuffleArray(q.options),
+                            wrongOptions: [],
+                            solved: false,
+                            firstTryCorrect: null,
+                            hintVisible: false,
+                            errorMessage: ""
+                        };
+                    } else {
+                        progressMap[q.id] = {
+                            solved: false,
+                            firstTryCorrect: null,
+                            hintVisible: false,
+                            tfSelections: [null, null, null, null],
+                            tfWrongIndices: [],
+                            errorMessage: ""
+                        };
+                    }
+                });
+                state.examProgress[examId] = progressMap;
+            }
+        }
+
+        // Lấy danh sách câu hỏi theo bộ lọc hiện tại
+        function getFilteredQuestions() {
+            const allQuestions = EXAM_DATA[state.currentExamId].questions;
+            if (state.filter === "mcq") return allQuestions.filter(q => q.type === "mcq");
+            if (state.filter === "tf") return allQuestions.filter(q => q.type === "tf");
+            return allQuestions;
+        }
+
+        // Render KaTeX cho toàn bộ vùng chỉ định
+        function renderMathInElementSafe(el) {
+            if (typeof renderMathInElement === "function" && el) {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: "$$", right: "$$", display: true },
+                            { left: "$", right: "$", display: false },
+                            { left: "\\(", right: "\\)", display: false },
+                            { left: "\\[", right: "\\]", display: true }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {
+                    console.warn("KaTeX render warning:", e);
+                }
+            }
+        }
+
+        // Cập nhật thanh Header (Tiến độ, Điểm số, Tabs mã đề)
+        function updateHeaderUI() {
+            const examId = state.currentExamId;
+            const questions = EXAM_DATA[examId].questions;
+            const progress = state.examProgress[examId];
+
+            let solvedCount = 0;
+            let totalScore = 0;
+
+            questions.forEach(q => {
+                const qProg = progress[q.id];
+                if (qProg.solved) {
+                    solvedCount++;
+                    totalScore += (q.type === "mcq") ? 0.2 : 1.0;
+                }
+            });
+
+            document.getElementById("header-progress-text").textContent = `${solvedCount} / ${questions.length}`;
+            document.getElementById("header-score-text").textContent = `${totalScore.toFixed(2)} / 6.00`;
+
+            const percent = Math.round((solvedCount / questions.length) * 100);
+            document.getElementById("progress-bar").style.width = `${percent}%`;
+
+            // Render tabs mã đề
+            const tabsContainer = document.getElementById("exam-tabs");
+            tabsContainer.innerHTML = Object.keys(EXAM_DATA).map(id => {
+                const isActive = id === examId;
+                return `
+                    <button onclick="switchExam('${id}')"
+                        class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+                            isActive
+                                ? "bg-amber-400 text-slate-900 shadow-md scale-105"
+                                : "bg-white/10 text-white hover:bg-white/20"
+                        }">
+                        Đề ${id}
+                    </button>
+                `;
+            }).join("");
+
+            // Cập nhật trạng thái nút lọc
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                const f = btn.getAttribute("data-filter");
+                if (f === state.filter) {
+                    btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm";
+                } else {
+                    btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200";
+                }
+            });
+        }
+
+        // Render lưới ô số câu hỏi điều hướng nhanh
+        function renderQuestionNavGrid() {
+            const filtered = getFilteredQuestions();
+            const progress = state.examProgress[state.currentExamId];
+            const grid = document.getElementById("question-nav-grid");
+
+            grid.innerHTML = filtered.map((q, idx) => {
+                const qProg = progress[q.id];
+                const isCurrent = !state.isSummaryView && idx === state.currentIndex;
+                let btnStyle = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+
+                if (isCurrent) {
+                    btnStyle = "bg-blue-600 text-white border-blue-600 ring-2 ring-blue-300 font-bold";
+                } else if (qProg.solved) {
+                    btnStyle = "bg-emerald-500 text-white border-emerald-500 font-semibold";
+                }
+
+                return `
+                    <button onclick="jumpToQuestion(${idx})"
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border text-xs sm:text-sm flex items-center justify-center transition-all ${btnStyle}">
+                        ${q.id}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // Render câu hỏi hiện tại
+        function renderCurrentQuestion() {
+            updateHeaderUI();
+            renderQuestionNavGrid();
+
+            const quizContainer = document.getElementById("quiz-container");
+            const summaryContainer = document.getElementById("summary-container");
+
+            if (state.isSummaryView) {
+                quizContainer.classList.add("hidden");
+                summaryContainer.classList.remove("hidden");
+                renderSummaryScreen();
+                return;
+            }
+
+            summaryContainer.classList.add("hidden");
+            quizContainer.classList.remove("hidden");
+
+            const filtered = getFilteredQuestions();
+            const q = filtered[state.currentIndex];
+            const qProg = state.examProgress[state.currentExamId][q.id];
+
+            const isFirst = state.currentIndex === 0;
+            const isLast = state.currentIndex === filtered.length - 1;
+            const badgeText = q.type === "mcq"
+                ? "Phần I • Trắc nghiệm 4 lựa chọn (0,20 điểm)"
+                : "Phần II • Trắc nghiệm Đúng – Sai (1,00 điểm)";
+
+            let bodyHTML = "";
+
+            if (q.type === "mcq") {
+                // Render 4 phương án A, B, C, D đã xáo trộn
+                const optionsHTML = qProg.shuffledOptions.map((opt, idx) => {
+                    const isWrong = qProg.wrongOptions.includes(idx);
+                    const isSolvedCorrect = qProg.solved && opt.isCorrect;
+
+                    let cardClass = "border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer";
+                    let badgeClass = "bg-slate-100 text-slate-700 group-hover:bg-blue-600 group-hover:text-white";
+                    let textClass = "text-slate-800";
+                    let statusIcon = "";
+                    let disabledAttr = "";
+
+                    if (isWrong) {
+                        cardClass = "border-rose-300 bg-rose-50/70 opacity-65 cursor-not-allowed";
+                        badgeClass = "bg-rose-500 text-white";
+                        textClass = "text-rose-700 line-through";
+                        statusIcon = `<span class="text-rose-600 font-bold text-xs sm:text-sm ml-auto shrink-0">✕ Sai</span>`;
+                        disabledAttr = "disabled";
+                    } else if (isSolvedCorrect) {
+                        cardClass = "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200 cursor-default";
+                        badgeClass = "bg-emerald-600 text-white";
+                        textClass = "text-emerald-950 font-semibold";
+                        statusIcon = `<span class="text-emerald-600 font-bold text-xs sm:text-sm ml-auto shrink-0">✓ Chính xác</span>`;
+                        disabledAttr = "disabled";
+                    } else if (qProg.solved) {
+                        cardClass = "border-slate-200 bg-slate-50 opacity-60 cursor-default";
+                        disabledAttr = "disabled";
+                    }
+
+                    return `
+                        <button onclick="handleSelectMCQ(${idx})" ${disabledAttr}
+                            class="group w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-center gap-3.5 ${cardClass}">
+                            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-sm sm:text-base flex items-center justify-center shrink-0 transition-colors ${badgeClass}">
+                                ${OPTION_LABELS[idx]}
+                            </span>
+                            <div class="text-sm sm:text-base ${textClass} leading-relaxed">${opt.text}</div>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join("");
+
+                bodyHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">${optionsHTML}</div>`;
+            } else {
+                // Render câu hỏi Đúng - Sai (4 ý a, b, c, d)
+                const rowsHTML = q.statements.map((st, idx) => {
+                    const selectedVal = qProg.tfSelections[idx];
+                    const isWrongRow = qProg.tfWrongIndices.includes(idx);
+                    const isSolved = qProg.solved;
+
+                    let rowBg = "bg-white border-slate-200";
+                    if (isSolved) {
+                        rowBg = "bg-emerald-50/70 border-emerald-300";
+                    } else if (isWrongRow) {
+                        rowBg = "bg-rose-50/80 border-rose-300";
+                    }
+
+                    const trueBtnClass = selectedVal === true
+                        ? (isSolved ? "bg-emerald-600 text-white border-emerald-600" : (isWrongRow ? "bg-rose-600 text-white border-rose-600" : "bg-blue-600 text-white border-blue-600 shadow-sm"))
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+
+                    const falseBtnClass = selectedVal === false
+                        ? (isSolved ? "bg-emerald-600 text-white border-emerald-600" : (isWrongRow ? "bg-rose-600 text-white border-rose-600" : "bg-blue-600 text-white border-blue-600 shadow-sm"))
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+
+                    return `
+                        <div class="p-3.5 sm:p-4 rounded-xl border-2 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${rowBg}">
+                            <div class="flex items-start gap-2.5 text-sm sm:text-base text-slate-800">
+                                <span class="font-bold text-blue-700 shrink-0">${st.label}</span>
+                                <div>${st.text}</div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                <button onclick="handleSelectTF(${idx}, true)" ${isSolved ? "disabled" : ""}
+                                    class="px-4 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition-all ${trueBtnClass}">
+                                    Đúng
+                                </button>
+                                <button onclick="handleSelectTF(${idx}, false)" ${isSolved ? "disabled" : ""}
+                                    class="px-4 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition-all ${falseBtnClass}">
+                                    Sai
+                                </button>
+                                ${isSolved ? `<span class="text-emerald-600 font-bold text-sm ml-1">✓</span>` : ""}
+                                ${isWrongRow && !isSolved ? `<span class="text-rose-600 font-bold text-xs ml-1">✕ Chọn lại</span>` : ""}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                bodyHTML = `
+                    <div class="space-y-2.5 mt-5">${rowsHTML}</div>
+                    ${!qProg.solved ? `
+                        <div class="mt-4 flex justify-end">
+                            <button onclick="handleCheckTF()"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all active:scale-95">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Kiểm tra đáp án
+                            </button>
+                        </div>
+                    ` : ""}
+                `;
+            }
+
+            // Thông báo lỗi khi chọn sai
+            const errorAlertHTML = (!qProg.solved && qProg.errorMessage) ? `
+                <div id="error-banner" class="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 flex items-center gap-2.5 text-sm font-semibold animate-shake">
+                    <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>${qProg.errorMessage}</span>
+                </div>
+            ` : "";
+
+            // Khung Gợi ý cách làm
+            const hintBoxHTML = qProg.hintVisible ? `
+                <div class="mt-4 p-4 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-950 text-sm leading-relaxed">
+                    <div class="font-bold text-amber-800 flex items-center gap-1.5 mb-1">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        Gợi ý phương pháp giải (Thầy Hòa):
+                    </div>
+                    <div>${q.hint}</div>
+                </div>
+            ` : "";
+
+            // Khung Lời giải chi tiết (Chỉ hiển thị khi đã làm ĐÚNG)
+            const explanationBoxHTML = qProg.solved ? `
+                <div class="mt-5 p-4 sm:p-5 rounded-xl bg-emerald-50/90 border border-emerald-300 text-emerald-950 text-sm sm:text-base leading-relaxed">
+                    <div class="font-bold text-emerald-800 flex items-center gap-2 mb-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+                        Lời giải chi tiết:
+                    </div>
+                    <div class="text-slate-800">${q.explanation}</div>
+                </div>
+            ` : "";
+
+            // Trạng thái nút "Câu tiếp theo" (Bắt buộc khóa cho đến khi câu hiện tại được giải đúng)
+            const nextBtnDisabled = !qProg.solved;
+            const nextBtnText = isLast ? "Hoàn thành & Xem tổng kết" : "Câu tiếp theo";
+            const nextBtnClass = nextBtnDisabled
+                ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                : "bg-blue-600 hover:bg-blue-700 text-white shadow-md active:scale-95 cursor-pointer";
+
+            quizContainer.innerHTML = `
+                <!-- Thanh tiêu đề câu hỏi -->
+                <div class="bg-slate-50 border-b border-slate-200/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-xs sm:text-sm">
+                            ${EXAM_DATA[state.currentExamId].title}
+                        </span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">${badgeText}</span>
+                    </div>
+                    <button onclick="toggleHint()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                            qProg.hintVisible
+                                ? "bg-amber-200 text-amber-900"
+                                : "bg-amber-100/80 text-amber-800 hover:bg-amber-200/80"
+                        }">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        ${qProg.hintVisible ? "Ẩn gợi ý" : "Xem gợi ý cách làm"}
+                    </button>
+                </div>
+
+                <!-- Nội dung chính câu hỏi -->
+                <div class="p-4 sm:p-6">
+                    <div class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
+                        <span class="text-blue-700 font-extrabold mr-1.5">Câu ${q.id}.</span>
+                        <span>${q.question}</span>
+                    </div>
+
+                    ${hintBoxHTML}
+                    ${bodyHTML}
+                    ${errorAlertHTML}
+                    ${explanationBoxHTML}
+                </div>
+
+                <!-- Thanh điều hướng Câu trước / Câu tiếp theo -->
+                <div class="bg-slate-50 border-t border-slate-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+                    <button onclick="prevQuestion()" ${isFirst ? "disabled" : ""}
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                            isFirst
+                                ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                                : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95"
+                        }">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        Câu trước
+                    </button>
+
+                    <div class="text-xs text-slate-500 hidden sm:block">
+                        ${nextBtnDisabled ? "🔒 Hoàn thành đúng câu hỏi này để mở khóa câu tiếp theo" : "✅ Đã sẵn sàng chuyển tiếp"}
+                    </div>
+
+                    <button onclick="nextQuestion()" ${nextBtnDisabled ? "disabled" : ""}
+                        class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${nextBtnClass}">
+                        <span>${nextBtnText}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+
+            // Render lại công thức toán học KaTeX
+            renderMathInElementSafe(quizContainer);
+        }
+
+        // Xử lý chọn đáp án Trắc nghiệm 4 lựa chọn
+        function handleSelectMCQ(optionIndex) {
+            const filtered = getFilteredQuestions();
+            const q = filtered[state.currentIndex];
+            const qProg = state.examProgress[state.currentExamId][q.id];
+
+            if (qProg.solved || qProg.wrongOptions.includes(optionIndex)) return;
+
+            const chosenOption = qProg.shuffledOptions[optionIndex];
+
+            if (chosenOption.isCorrect) {
+                if (qProg.firstTryCorrect === null) {
+                    qProg.firstTryCorrect = true;
+                }
+                qProg.solved = true;
+                qProg.errorMessage = "";
+            } else {
+                if (qProg.firstTryCorrect === null) {
+                    qProg.firstTryCorrect = false;
+                }
+                qProg.wrongOptions.push(optionIndex);
+                qProg.errorMessage = "Chưa chính xác! Em hãy kiểm tra lại và thử chọn đáp án khác nhé.";
+            }
+
+            renderCurrentQuestion();
+        }
+
+        // Xử lý chọn Đúng / Sai cho từng ý a, b, c, d
+        function handleSelectTF(statementIndex, value) {
+            const filtered = getFilteredQuestions();
+            const q = filtered[state.currentIndex];
+            const qProg = state.examProgress[state.currentExamId][q.id];
+
+            if (qProg.solved) return;
+
+            qProg.tfSelections[statementIndex] = value;
+            // Bỏ đánh dấu sai cũ ở ý vừa chọn lại để học sinh dễ thao tác
+            qProg.tfWrongIndices = qProg.tfWrongIndices.filter(i => i !== statementIndex);
+            qProg.errorMessage = "";
+
+            renderCurrentQuestion();
+        }
+
+        // Kiểm tra đáp án câu Đúng - Sai
+        function handleCheckTF() {
+            const filtered = getFilteredQuestions();
+            const q = filtered[state.currentIndex];
+            const qProg = state.examProgress[state.currentExamId][q.id];
+
+            if (qProg.solved) return;
+
+            // Kiểm tra đã chọn đủ 4 ý chưa
+            if (qProg.tfSelections.some(val => val === null)) {
+                qProg.errorMessage = "Em hãy chọn đầy đủ Đúng hoặc Sai cho cả 4 ý a), b), c), d) trước khi kiểm tra nhé!";
+                renderCurrentQuestion();
+                return;
+            }
+
+            const wrongIndices = [];
+            q.statements.forEach((st, idx) => {
+                if (qProg.tfSelections[idx] !== st.answer) {
+                    wrongIndices.push(idx);
+                }
+            });
+
+            if (wrongIndices.length === 0) {
+                if (qProg.firstTryCorrect === null) {
+                    qProg.firstTryCorrect = true;
+                }
+                qProg.solved = true;
+                qProg.tfWrongIndices = [];
+                qProg.errorMessage = "";
+            } else {
+                if (qProg.firstTryCorrect === null) {
+                    qProg.firstTryCorrect = false;
+                }
+                qProg.tfWrongIndices = wrongIndices;
+                qProg.errorMessage = `Có ${wrongIndices.length} ý chưa chính xác (được tô đỏ). Em hãy suy nghĩ và chọn lại nhé!`;
+            }
+
+            renderCurrentQuestion();
+        }
+
+        // Bật / tắt gợi ý cách làm
+        function toggleHint() {
+            const filtered = getFilteredQuestions();
+            const q = filtered[state.currentIndex];
+            const qProg = state.examProgress[state.currentExamId][q.id];
+            qProg.hintVisible = !qProg.hintVisible;
+            renderCurrentQuestion();
+        }
+
+        // Chuyển câu trước
+        function prevQuestion() {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        // Chuyển câu tiếp theo hoặc sang màn hình tổng kết
+        function nextQuestion() {
+            const filtered = getFilteredQuestions();
+            const q = filtered[state.currentIndex];
+            const qProg = state.examProgress[state.currentExamId][q.id];
+
+            if (!qProg.solved) return;
+
+            if (state.currentIndex < filtered.length - 1) {
+                state.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                state.isSummaryView = true;
+                renderCurrentQuestion();
+                triggerConfetti();
+            }
+        }
+
+        // Chuyển nhanh đến câu hỏi bất kỳ trong danh sách lọc
+        function jumpToQuestion(index) {
+            state.isSummaryView = false;
+            state.currentIndex = index;
+            renderCurrentQuestion();
+        }
+
+        // Đổi mã đề (101 -> 107)
+        function switchExam(examId) {
+            state.currentExamId = examId;
+            state.currentIndex = 0;
+            state.isSummaryView = false;
+            initExamProgress(examId, false);
+            renderCurrentQuestion();
+        }
+
+        // Ôn tập lại mã đề hiện tại (xáo trộn lại đáp án)
+        function resetCurrentExam() {
+            initExamProgress(state.currentExamId, true);
+            state.currentIndex = 0;
+            state.isSummaryView = false;
+            renderCurrentQuestion();
+        }
+
+        // Chuyển sang mã đề kế tiếp từ màn hình tổng kết
+        function goToNextExam() {
+            const examIds = Object.keys(EXAM_DATA);
+            const currIdx = examIds.indexOf(state.currentExamId);
+            const nextId = examIds[(currIdx + 1) % examIds.length];
+            switchExam(nextId);
+        }
+
+        // Render màn hình tổng kết
+        function renderSummaryScreen() {
+            const filtered = getFilteredQuestions();
+            const progress = state.examProgress[state.currentExamId];
+
+            let completedCount = 0;
+            let firstTryCount = 0;
+
+            filtered.forEach(q => {
+                const p = progress[q.id];
+                if (p.solved) completedCount++;
+                if (p.firstTryCorrect === true) firstTryCount++;
+            });
+
+            const accuracy = filtered.length > 0 ? Math.round((firstTryCount / filtered.length) * 100) : 0;
+            const examIds = Object.keys(EXAM_DATA);
+            const currIdx = examIds.indexOf(state.currentExamId);
+            const nextId = examIds[(currIdx + 1) % examIds.length];
+
+            const summaryContainer = document.getElementById("summary-container");
+            summaryContainer.innerHTML = `
+                <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center mb-4 shadow-inner">
+                    <svg class="w-11 h-11" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Chúc mừng em đã hoàn thành!</h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base">
+                    Em đã xuất sắc chinh phục phần luyện tập <span class="font-bold text-blue-700">${EXAM_DATA[state.currentExamId].title}</span> cùng <span class="font-bold text-indigo-700">Thầy Hòa</span>.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto my-7">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Số câu hoàn thành</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">${completedCount} / ${filtered.length}</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-blue-700">Đúng ngay lần đầu</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">${firstTryCount} / ${filtered.length}</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-700">Tỉ lệ chính xác lần 1</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">${accuracy}%</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="resetCurrentExam()"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Ôn tập lại đề này (Xáo trộn)
+                    </button>
+                    <button onclick="goToNextExam()"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <span>Chuyển sang Mã đề ${nextId}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Hiệu ứng pháo hoa chúc mừng
+        function triggerConfetti() {
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 90,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // Sự kiện bộ lọc phân loại câu hỏi & nút làm lại
+        document.addEventListener("DOMContentLoaded", () => {
+            initExamProgress(state.currentExamId, false);
+
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.filter = btn.getAttribute("data-filter");
+                    state.currentIndex = 0;
+                    state.isSummaryView = false;
+                    renderCurrentQuestion();
+                });
+            });
+
+            document.getElementById("btn-reset-exam").addEventListener("click", () => {
+                resetCurrentExam();
+            });
+
+            // Đợi KaTeX tải xong rồi render lần đầu
+            setTimeout(() => {
+                renderCurrentQuestion();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
